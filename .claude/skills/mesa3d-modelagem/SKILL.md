@@ -22,6 +22,7 @@ Imprimibilidade (paredes, folgas, mesa) é da skill `mesa3d-print`; leia o `prin
 | personagem/criatura com rosto, roupa, pose | **Meshy** (gera a malha) + `models/kit/preparar_mini.py` | modelar figura por código fica ruim; foque em escala, base, limpeza |
 | baixo-relevo de figura/personagem | `models/decoracao/relevo/` (profundidade no Blender → placa) | |
 | símbolo/logo de imagem | `models/decoracao/simbolos/trace_png.py` (PNG → SVG → `import()` no OpenSCAD) | |
+| logo colorida em peça curva (copo, caneca) | emblema plano multicor + rebaixo curvo: `models/presentes/afetto/gerar.py` | curvar malha: subdividir e mapear (u, prof) → (R−prof)·(sen, −cos) |
 | desenho em linha → placa 2 cores | `models/presentes/quadro_professor/quadro.py` | |
 | malha quebrada (furos, auto-interseção) | voxelizar e preencher: padrão de `models/torre/caveira_scripts/cav_vox.py` | |
 
@@ -64,6 +65,18 @@ python3 .claude/skills/mesa3d-print/scripts/check_mesh.py PECA.stl
 - **Fragmentos soltos** do ruído: `malha()` descarta < 1% do volume; se a peça "sumir", aumente a amplitude com cuidado.
 - **Corte/booleana exatamente sobre vértices** é degenerado: desloque 1 µm.
 - Texto/símbolo para ler por BAIXO deve estar espelhado no modelo; confira na vista BAIXO.
+- **Multicor em parede vertical** (logo na lateral de copo/caixa) = 2 trocas de cor POR CAMADA: centenas de trocas
+  e muita purga. Faça um emblema plano impresso de face para baixo (cores só nas 2 primeiras camadas) e cole.
+  Emblema de ~1 mm curva em cilindros (deformação = espessura / diâmetro; PLA aguenta ~3%). Ex.: `models/presentes/afetto/`.
+- **Engrossar traço fino** de logo/desenho: não use abertura/dilatação com elemento em cruz (marca todo canto
+  como "fino" e cria dentes em losango). Meça a largura no esqueleto (`skeletonize` + `distance_transform_edt`)
+  e cresça com disco só onde 2×distância < traço mínimo. Suavize a imagem antes do limiar (webp tem blocos).
+- **Regiões 2D que se tocam num ponto** viram arestas com 4+ faces no STL relido ("malha aberta" no check_mesh):
+  abra o CrossSection (offset −0.02 / +0.02) e recorte pelo círculo/contorno externo **uma vez só**.
+- **Rebaixo decorativo embaixo de outra parte** (ex.: pires) deixa a parte de cima flutuando: o check_mesh mostra
+  "Corpos separados: 2". Afunde uma na outra.
+- **3MF não guarda a ordem das peças**: nomeie com prefixo (`1_xicara`, `2_emblema_creme`…); o `vistas.py --cores`
+  usa a ordem alfabética e imprime a lista.
 
 ## 5. Referências e retorno do usuário
 O guia para o usuário é `docs/como-pedir-modelos.md`. Quando o pedido for de forma (não de medida):

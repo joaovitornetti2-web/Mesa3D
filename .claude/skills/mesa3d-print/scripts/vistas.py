@@ -21,6 +21,8 @@ Folha principal (3×2): FRENTE, LADO, TOPO / BAIXO, 3/4, CORTE — com régua em
   --antes   versão anterior do modelo: gera também <saida>_antes_depois.png com
             antes | depois | diferença (verde = adicionado, vermelho = removido,
             amarelo = superfície mudou), no mesmo enquadramento e escala.
+  --cores   cor de cada peça na ordem (#hex ou nome: preto, branco, creme, verde…),
+            para a prévia sair com as cores de filamento reais.
   --bonito  Cycles com luz de estúdio (~20 s): para mostrar ao usuário.
             Padrão: Workbench com cavity e contorno (~5 s), melhor para conferir forma.
 
@@ -49,6 +51,17 @@ EIXOS_TELA = {"frente": ((0, 1), (2, 1)), "tras": ((0, -1), (2, 1)),
               "topo": ((0, 1), (1, 1)), "baixo": ((0, -1), (1, 1))}
 
 
+NOMES_COR = {"preto": "#262626", "branco": "#f0f0f0", "vermelho": "#c0282d", "verde": "#556b2f",
+             "creme": "#f2efe0", "cinza": "#8a8a8f", "azul": "#2f5fa8", "amarelo": "#e8c030"}
+
+
+def cor_rgb(c):
+    """'#rrggbb' ou nome -> (r, g, b) linear 0-1 para o Blender."""
+    h = NOMES_COR.get(c.strip().lower(), c.strip()).lstrip("#")
+    srgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in srgb]
+
+
 def fonte(px):
     for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
@@ -71,7 +84,15 @@ def carregar_pecas(entrada: Path, tmp: Path, prefixo: str):
     else:
         obj = trimesh.load(entrada)
         if isinstance(obj, trimesh.Scene):
-            pecas = [g for g in obj.dump() if isinstance(g, trimesh.Trimesh) and len(g.faces)]
+            # ordem estável por nome (o 3mf não guarda a ordem de inserção): --cores segue esta ordem
+            nomes = sorted(obj.graph.nodes_geometry)
+            pecas = []
+            for n in nomes:
+                tf, g = obj.graph[n]
+                geo = obj.geometry[g]
+                if isinstance(geo, trimesh.Trimesh) and len(geo.faces):
+                    pecas.append(geo.copy().apply_transform(tf))
+                    print(f"  peça {len(pecas)}: {n}")
         else:
             pecas = [obj]
         if ext in (".glb", ".gltf"):  # glTF é Y-para-cima; impressão é Z-para-cima
@@ -85,15 +106,15 @@ def carregar_pecas(entrada: Path, tmp: Path, prefixo: str):
         c = tmp / f"{prefixo}_{i}.stl"
         p.export(c)
         caminhos.append(str(c))
-    return caminhos, trimesh.util.concatenate(pecas)
+    return caminhos, trimesh.util.concatenate(pecas), pecas
 
 
-def renderizar(malhas, pasta: Path, vistas, tam, motor, centro, raio, ortho):
+def renderizar(malhas, pasta: Path, vistas, tam, motor, centro, raio, ortho, cores=None):
     pasta.mkdir(exist_ok=True)
     cfg = pasta / "cfg.json"
     cfg.write_text(json.dumps({"malhas": malhas, "saida": str(pasta), "tam": tam,
                                "motor": motor, "centro": list(centro), "raio": raio,
-                               "ortho": ortho, "vistas": vistas}))
+                               "ortho": ortho, "vistas": vistas, "cores": cores}))
     cmd = ["blender", "-b", "--factory-startup", "-P", str(AQUI / "_blender_vistas.py"),
            "--", str(cfg)]
     if motor == "WORKBENCH" and shutil.which("xvfb-run"):
@@ -139,8 +160,9 @@ def painel(folha, img, x, y, T, titulo, f, mm_px=None, linhas=()):
         regua(d, x + 16, y + T - 24, mm_px, T, f)
 
 
-def corte(malha, eixo, pos_mm, centro, mm_px, T, fundo_vista):
-    """Seção exata da malha por um plano, desenhada na mesma escala da vista."""
+def corte(malha, pecas, eixo, pos_mm, centro, mm_px, T, fundo_vista):
+    """Seção exata por um plano, peça por peça (peças encostadas confundem a montagem dos
+    polígonos se cortadas juntas), desenhada na mesma escala da vista."""
     i = "xyz".index(eixo)
     vista = {"y": "frente", "x": "lado", "z": "topo"}[eixo]
     origem = np.array(centro, float)
@@ -151,17 +173,32 @@ def corte(malha, eixo, pos_mm, centro, mm_px, T, fundo_vista):
     img = sobre_fundo(fundo_vista)
     # silhueta da vista bem clara, só para contexto
     img = Image.blend(img, Image.new("RGB", img.size, FUNDO), 0.75)
-    # desloca 1 µm: plano passando exatamente sobre vértices gera seção degenerada
-    secao = malha.section(plane_origin=origem + normal * 1e-3, plane_normal=normal)
-    area = 0.0
-    if secao is not None:
-        (ex, sx), (ey, sy) = EIXOS_TELA[vista]
+    (ex, sx), (ey, sy) = EIXOS_TELA[vista]
+    polys = []
+    for peca in pecas:
+        # desloca 1 µm: plano passando exatamente sobre vértices gera seção degenerada
+        secao = peca.section(plane_origin=origem + normal * 1e-3, plane_normal=normal)
+        if secao is None:
+            continue
         # projeta no plano da tela e deixa o trimesh/shapely montar polígonos com furos
         v2 = np.column_stack([sx * (secao.vertices[:, ex] - centro[ex]),
                               sy * (secao.vertices[:, ey] - centro[ey])])
         plano = trimesh.path.Path2D(entities=[e.copy() for e in secao.entities], vertices=v2)
-        polys = plano.polygons_full
-
+        try:
+            polys += list(plano.polygons_full)
+        except ValueError:
+            # seção muito recortada (logo, texto): monta par-ímpar com os laços fechados
+            from shapely.geometry import Polygon
+            from shapely.ops import unary_union
+            acc = None
+            for laco in plano.discrete:
+                if len(laco) >= 3:
+                    pg = Polygon(laco).buffer(0)
+                    acc = pg if acc is None else acc.symmetric_difference(pg)
+            if acc is not None:
+                polys += [g for g in getattr(unary_union(acc), "geoms", [acc]) if g.area > 0]
+    area = 0.0
+    if polys:
         def px(coords):
             return [(T / 2 + u / mm_px, T / 2 - w / mm_px) for u, w in coords]
 
@@ -270,7 +307,10 @@ def main():
     ap.add_argument("--corte", default="y")
     ap.add_argument("--ref", action="append", default=[])
     ap.add_argument("--antes")
+    ap.add_argument("--cores", help="cor de cada peça, na ordem do arquivo: #222222,#f2efe2,#556b2f "
+                    "ou nomes preto,branco,vermelho,verde,creme,cinza,azul,amarelo")
     a = ap.parse_args()
+    cores = [cor_rgb(c) for c in a.cores.split(",")] if a.cores else None
 
     faltam = [p for p in ("blender",) + (("openscad",) if a.entrada.endswith(".scad") else ())
               if not shutil.which(p)]
@@ -293,10 +333,10 @@ def main():
 
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        malhas, unida = carregar_pecas(entrada, tmp, "novo")
+        malhas, unida, pecas = carregar_pecas(entrada, tmp, "novo")
         caixas = [unida.bounds]
         if a.antes:
-            malhas_antes, unida_antes = carregar_pecas(Path(a.antes).resolve(), tmp, "antigo")
+            malhas_antes, unida_antes, _ = carregar_pecas(Path(a.antes).resolve(), tmp, "antigo")
             caixas.append(unida_antes.bounds)
         mn = np.min([c[0] for c in caixas], axis=0)
         mx = np.max([c[1] for c in caixas], axis=0)
@@ -307,7 +347,7 @@ def main():
 
         vistas = ["frente", "lado", "topo", "baixo", "iso"]
         vistas += [v for _, v in refs if v not in vistas]
-        imgs = renderizar(malhas, tmp / "novo", vistas, T, motor, centro, raio, ortho)
+        imgs = renderizar(malhas, tmp / "novo", vistas, T, motor, centro, raio, ortho, cores)
 
         dx, dy, dz = unida.extents
         linhas_ref = len(refs)
@@ -323,7 +363,7 @@ def main():
             x, y = (i % 3) * T, topo_h + (i // 3) * T
             painel(folha, sobre_fundo(imgs[nome]), x, y, T, ROTULOS[nome], f_txt,
                    None if nome == "iso" else mm_px)
-        img_c, vista_c, l1, l2 = corte(unida, eixo, pos_mm, centro, mm_px, T,
+        img_c, vista_c, l1, l2 = corte(unida, pecas, eixo, pos_mm, centro, mm_px, T,
                                        imgs[{"y": "frente", "x": "lado", "z": "topo"}[eixo]])
         painel(folha, img_c, 2 * T, topo_h + T, T, f"CORTE (visto como {vista_c})", f_txt,
                mm_px, [l1, l2])
@@ -349,7 +389,7 @@ def main():
 
         if a.antes:
             ad = ["frente", "lado", "topo", "baixo", "iso"]
-            imgs_a = renderizar(malhas_antes, tmp / "antigo", ad, T, motor, centro, raio, ortho)
+            imgs_a = renderizar(malhas_antes, tmp / "antigo", ad, T, motor, centro, raio, ortho, cores)
             comp = Image.new("RGB", (3 * T, topo_h + len(ad) * T), (255, 255, 255))
             dc = ImageDraw.Draw(comp)
             dc.text((16, 16), f"{Path(a.antes).name}  →  {entrada.name}   (mesma escala)",

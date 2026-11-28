@@ -30,7 +30,10 @@ if not objs:
 
 varias = len(cfg["malhas"]) > 1
 for i, o in objs:
-    cor = PALETA[i % len(PALETA)] if varias else (0.72, 0.72, 0.75)
+    if cfg.get("cores"):
+        cor = tuple(cfg["cores"][i % len(cfg["cores"])])
+    else:
+        cor = PALETA[i % len(PALETA)] if varias else (0.72, 0.72, 0.75)
     o.color = (*cor, 1)
     mat = bpy.data.materials.new(f"m{i}")
     mat.diffuse_color = (*cor, 1)
