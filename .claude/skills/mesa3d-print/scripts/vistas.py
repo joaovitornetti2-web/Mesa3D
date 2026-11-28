@@ -21,6 +21,8 @@ Folha principal (3×2): FRENTE, LADO, TOPO / BAIXO, 3/4, CORTE — com régua em
   --antes   versão anterior do modelo: gera também <saida>_antes_depois.png com
             antes | depois | diferença (verde = adicionado, vermelho = removido,
             amarelo = superfície mudou), no mesmo enquadramento e escala.
+  --vista   só uma vista (frente, lado, topo, baixo, iso…) numa imagem grande; com
+            --tam 1000+ para enxergar detalhe fino (traço de logo, texto).
   --cores   cor de cada peça na ordem (#hex ou nome: preto, branco, creme, verde…),
             para a prévia sair com as cores de filamento reais.
   --bonito  Cycles com luz de estúdio (~20 s): para mostrar ao usuário.
@@ -307,6 +309,7 @@ def main():
     ap.add_argument("--corte", default="y")
     ap.add_argument("--ref", action="append", default=[])
     ap.add_argument("--antes")
+    ap.add_argument("--vista", choices=list(ROTULOS), help="só esta vista, numa imagem grande (use --tam 1000+)")
     ap.add_argument("--cores", help="cor de cada peça, na ordem do arquivo: #222222,#f2efe2,#556b2f "
                     "ou nomes preto,branco,vermelho,verde,creme,cinza,azul,amarelo")
     a = ap.parse_args()
@@ -345,6 +348,15 @@ def main():
         ortho = raio * 2.15
         mm_px = ortho / T
 
+        if a.vista:  # imagem única e grande de uma vista (para ver detalhe: logo, texto, textura)
+            img = renderizar(malhas, tmp / "novo", [a.vista], T, motor, centro, raio, ortho, cores)[a.vista]
+            folha = Image.new("RGB", (T, T + 50), (255, 255, 255))
+            painel(folha, sobre_fundo(img), 0, 50, T, ROTULOS[a.vista], fonte(22),
+                   None if a.vista == "iso" else mm_px)
+            ImageDraw.Draw(folha).text((14, 12), entrada.name, fill=(20, 20, 20), font=fonte(24))
+            folha.save(saida)
+            print(saida)
+            return
         vistas = ["frente", "lado", "topo", "baixo", "iso"]
         vistas += [v for _, v in refs if v not in vistas]
         imgs = renderizar(malhas, tmp / "novo", vistas, T, motor, centro, raio, ortho, cores)

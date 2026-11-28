@@ -39,7 +39,8 @@ for i, o in objs:
     mat.diffuse_color = (*cor, 1)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (*[c * 0.7 for c in cor], 1)
+    # cor do filamento como está (o fator 0.7 antigo deixava verde escuro quase preto)
+    bsdf.inputs["Base Color"].default_value = (*cor, 1)
     bsdf.inputs["Roughness"].default_value = 0.55
     o.data.materials.clear()
     o.data.materials.append(mat)
@@ -60,7 +61,7 @@ if motor == "CYCLES":
     cena.cycles.samples = 48
     cena.cycles.use_denoising = False  # o Blender do apt vem sem OpenImageDenoise
     cena.view_settings.view_transform = "Filmic"
-    cena.view_settings.look = "High Contrast"
+    cena.view_settings.look = "Medium High Contrast"
     mundo = bpy.data.worlds.new("w")
     mundo.use_nodes = True
     mundo.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1)
@@ -78,7 +79,7 @@ if motor == "CYCLES":
     luz("principal", 2.2, (-0.6, -1.0, 1.3), 12)
     luz("preenche", 0.5, (1.2, -0.4, 0.4), 30)
     luz("recorte", 0.9, (0.3, 1.2, 0.9), 8)
-    luz("de_baixo", 0.8, (0.3, -0.4, -1.0), 30)  # para a vista BAIXO não sair preta
+    luz("de_baixo", 2.2, (0.3, -0.4, -1.0), 30)  # para a vista BAIXO não sair preta
 else:
     cena.render.engine = "BLENDER_WORKBENCH"
     sh = cena.display.shading
