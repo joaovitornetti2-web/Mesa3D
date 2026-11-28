@@ -151,35 +151,39 @@ def corte(malha, eixo, pos_mm, centro, mm_px, T, fundo_vista):
     img = sobre_fundo(fundo_vista)
     # silhueta da vista bem clara, só para contexto
     img = Image.blend(img, Image.new("RGB", img.size, FUNDO), 0.75)
-    secao = malha.section(plane_origin=origem, plane_normal=normal)
+    # desloca 1 µm: plano passando exatamente sobre vértices gera seção degenerada
+    secao = malha.section(plane_origin=origem + normal * 1e-3, plane_normal=normal)
     area = 0.0
     if secao is not None:
         (ex, sx), (ey, sy) = EIXOS_TELA[vista]
-        acum = Image.new("1", (T, T), 0)
-        for laco in secao.discrete:
-            pts = [(T / 2 + sx * (p[ex] - centro[ex]) / mm_px,
-                    T / 2 - sy * (p[ey] - centro[ey]) / mm_px) for p in laco]
-            if len(pts) < 3:
-                continue
-            m = Image.new("1", (T, T), 0)
-            ImageDraw.Draw(m).polygon(pts, fill=1)
-            acum = ImageChops.logical_xor(acum, m)  # par-ímpar: furos ficam vazios
-        cheio = np.array(acum)
-        area = cheio.sum() * mm_px ** 2
+        # projeta no plano da tela e deixa o trimesh/shapely montar polígonos com furos
+        v2 = np.column_stack([sx * (secao.vertices[:, ex] - centro[ex]),
+                              sy * (secao.vertices[:, ey] - centro[ey])])
+        plano = trimesh.path.Path2D(entities=[e.copy() for e in secao.entities], vertices=v2)
+        polys = plano.polygons_full
+
+        def px(coords):
+            return [(T / 2 + u / mm_px, T / 2 - w / mm_px) for u, w in coords]
+
+        acum = Image.new("L", (T, T), 0)
+        dm = ImageDraw.Draw(acum)
+        for pg in polys:
+            dm.polygon(px(pg.exterior.coords), fill=255)
+            for furo in pg.interiors:
+                dm.polygon(px(furo.coords), fill=0)
+        cheio = np.array(acum) > 127
+        area = sum(pg.area for pg in polys)
         arr = np.array(img)
         arr[cheio] = (205, 70, 60)
-        # hachura diagonal
         yy, xx = np.mgrid[0:T, 0:T]
-        arr[cheio & (((xx + yy) // 4) % 3 == 0)] = (150, 40, 35)
+        arr[cheio & (((xx + yy) // 4) % 3 == 0)] = (150, 40, 35)  # hachura
         img = Image.fromarray(arr)
         d = ImageDraw.Draw(img)
-        for laco in secao.discrete:
-            pts = [(T / 2 + sx * (p[ex] - centro[ex]) / mm_px,
-                    T / 2 - sy * (p[ey] - centro[ey]) / mm_px) for p in laco]
-            if len(pts) >= 2:
-                d.line(pts + [pts[0]], fill=(60, 15, 10), width=2)
+        for pg in polys:
+            for anel in [pg.exterior, *pg.interiors]:
+                d.line(px(anel.coords), fill=(60, 15, 10), width=2)
     pos = origem[i] - malha.bounds[0][i]
-    return img, vista, f"plano {eixo.upper()} a {pos:.1f} mm do mínimo", f"área {area:.0f} mm²"
+    return img, vista, f"plano {eixo.upper()} = {pos:.1f} mm (do mínimo)", f"área {area:.0f} mm²"
 
 
 def mascara_referencia(caminho):

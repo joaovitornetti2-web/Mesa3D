@@ -22,7 +22,7 @@ O objetivo é entregar um arquivo que o usuário abre no Bambu Studio e imprime 
 
 ## Fluxo
 1. **Entenda a peça e a escala.** Para RPG, 1 quadrado = 25.4 mm (5 pés), miniaturas 28–32 mm. Pergunte só o que muda a geometria (medida de algo que precisa encaixar, quantidade de quadrados).
-2. **Modele em OpenSCAD** em `models/<categoria>/<nome>.scad`, com `include <../../.claude/skills/mesa3d-print/lib/mesa3d.scad>` e parâmetros no topo do arquivo, para o usuário poder mudar tamanhos sem saber programar. OpenSCAD é a primeira escolha porque medidas exatas e encaixes ficam reproduzíveis; Blender (`blender -b`) é para formas orgânicas ou converter malhas – ao exportar, selecione só objetos do tipo MESH, senão ele dá "Object does not have geometry data".
+2. **Forma:** para escolher ferramenta (BOSL2, build123d, SDF, Meshy) e receitas, siga a skill `mesa3d-modelagem`. **Modele em OpenSCAD** em `models/<categoria>/<nome>.scad`, com `include <../../.claude/skills/mesa3d-print/lib/mesa3d.scad>` e parâmetros no topo do arquivo, para o usuário poder mudar tamanhos sem saber programar. OpenSCAD é a primeira escolha porque medidas exatas e encaixes ficam reproduzíveis; Blender (`blender -b`) é para formas orgânicas ou converter malhas – ao exportar, selecione só objetos do tipo MESH, senão ele dá "Object does not have geometry data".
 3. **Pense na impressão enquanto modela** (FDM imprime camada por camada de baixo para cima):
    - Face plana grande na mesa; evite balanços acima de 45° ou precise de suporte.
    - Paredes ≥ 1.2 mm (mínimo absoluto 0.8). Texto gravado ≥ 5 mm de altura, 0.6 mm de fundo.

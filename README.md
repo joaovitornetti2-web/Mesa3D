@@ -3,7 +3,13 @@
 Peças de impressão 3D para mesa de RPG (tiles, terreno, conectores), feitas para a **Bambu Lab A1 Combo** (FDM, PLA).
 
 - `models/` – modelos OpenSCAD (`.scad`), arquivos prontos para o Bambu Studio (`.3mf`) e prévias (`.png`).
-- `.claude/skills/mesa3d-print/` – skill do Claude com o perfil da impressora, biblioteca OpenSCAD e checagem de malha.
+- `.claude/skills/mesa3d-print/` – skill do Claude com o perfil da impressora, biblioteca OpenSCAD, checagem de malha e `vistas.py` (folha de vistas/corte/comparação).
+- `.claude/skills/mesa3d-modelagem/` – skill de modelagem: qual ferramenta usar (BOSL2, build123d, SDF, Meshy), receitas testadas e lições.
+- `docs/como-pedir-modelos.md` – **leia**: o que mandar (referências, medidas) e como dar retorno para o modelo sair certo.
+
+## Ambiente na nuvem (Claude Code)
+No *Setup script* do ambiente, uma linha instala tudo (OpenSCAD, Blender, BOSL2, build123d…):
+`bash Mesa3D/.claude/skills/mesa3d-print/scripts/setup_ambiente.sh`
 
 ## Primeiro passo: calibrar
 Imprima `models/calibracao/gauge_tolerancia.3mf` (PLA, camada 0.2, sem suporte, ~20 g).
