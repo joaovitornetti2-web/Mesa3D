@@ -104,18 +104,22 @@ def ik(a, c, L1, L2, polo):
 
 
 # ------------------------------------------------------------------ esqueleto
+PL = 0.8     # pernas mais longas: tudo da pelve para cima sobe PL (mm na escala 1)
+CAB = 0.97   # escala da cabeça (antes 1.12): ~7 cabeças de altura, proporção heroica de mesa
+
+
 def esqueleto(sexo="m", escala=1.0, giro=0.0, inclina=0.0, cabeca_giro=0.0, cabeca_inclina=0.0, peso_d=0.5, **pose):
     """juntas da figura. pose: mao_e/mao_d, pe_e/pe_d (pontos absolutos) e polos cotovelo_e/d, joelho_e/d
     (direções para onde a junta dobra). giro: tronco girado (graus, em z); inclina: tronco para a frente (graus).
     peso_d: 0..1, quanto o quadril desce/escorrega para o lado da perna de apoio (contrapposto)."""
     f = sexo == "f"
     s = escala * (0.95 if f else 1.0)
-    Z = lambda v: BASE + v * s
+    Z = lambda v: BASE + (v + PL) * s
     J = {"sexo": sexo, "s": s, "giro": giro, "inclina": inclina, "cabeca_giro": cabeca_giro, "cabeca_inclina": cabeca_inclina}
     # quadril com contrapposto: desloca para o lado de apoio e inclina
     dx = (peso_d - 0.5) * 0.9 * s
     pel = _v((dx, 0.3 * s, Z(16.4)))
-    qd = (2.05 if f else 1.95) * s
+    qd = (2.2 if f else 1.95) * s
     inc_q = (peso_d - 0.5) * 0.6 * s
     J["pelve"] = tuple(pel)
     J["quadril_e"] = tuple(pel + _v((-qd, -0.1 * s, -0.55 * s + inc_q)))
@@ -126,23 +130,24 @@ def esqueleto(sexo="m", escala=1.0, giro=0.0, inclina=0.0, cabeca_giro=0.0, cabe
     def T(p):
         return tuple(pel + R @ (_v(p) - pel))
 
-    om = (3.35 if f else 3.95) * s
+    om = (3.15 if f else 4.15) * s
     J["cintura"] = T((dx, 0.15 * s, Z(19.6)))
     J["peito"] = T((dx * 0.6, 0.0, Z(23.1)))
     J["pescoco"] = T((dx * 0.4, 0.15 * s, Z(27.0)))
     J["ombro_e"] = T((dx * 0.5 - om, 0.35 * s, Z(26.0 - (peso_d - 0.5) * 0.4)))
     J["ombro_d"] = T((dx * 0.5 + om, 0.35 * s, Z(26.0 + (peso_d - 0.5) * 0.4)))
-    J["cabeca"] = T((dx * 0.4, -0.25 * s, Z(30.0)))
+    J["cabeca"] = T((dx * 0.4, -0.25 * s, Z(30.0 - 2.4 * (1.12 - CAB))))
     J["R_tronco"] = R
     # braços (IK)
-    Lb, La = 5.3 * s, 4.8 * s
+    Lb, La = (5.3 + PL * 0.3) * s, (4.8 + PL * 0.25) * s
     for lado, sx in (("e", -1), ("d", 1)):
         o = _v(J["ombro_" + lado])
-        alvo = pose.get("mao_" + lado, tuple(o + _v((sx * 1.4 * s, -0.2 * s, -9.6 * s))))
+        alvo = pose.get("mao_" + lado)
+        alvo = tuple(o + _v((sx * 1.4 * s, -0.2 * s, -9.6 * s))) if alvo is None else (alvo[0], alvo[1], alvo[2] + PL * s)
         polo = pose.get("cotovelo_" + lado, (sx * 0.3, 1.0, -0.2))
         J["cotovelo_" + lado], J["mao_" + lado] = ik(o, alvo, Lb, La, polo)
     # pernas (IK)
-    Lc, Lt = 7.3 * s, 7.3 * s
+    Lc, Lt = (7.3 + PL / 2) * s, (7.3 + PL / 2) * s
     for lado, sx in (("e", -1), ("d", 1)):
         q = _v(J["quadril_" + lado])
         alvo = pose.get("pe_" + lado, (q[0] + sx * 0.35 * s, q[1] - 0.2 * s, BASE + 1.05 * s))
@@ -186,26 +191,26 @@ def partes(g, J, e=0.0, musculo=1.0, peso=1.0):
 def _parte(g, J, nome, e, m, k):
     f, s = J["sexo"] == "f", J["s"]
     p0 = _v(J["pelve"])
-    zc = lambda v: BASE + v * s
+    zc = lambda v: BASE + (v + PL) * s
     dx = p0[0]
     if nome == "tronco":
         gt = _tronco_l(g, J)
         if f:
-            torax = elipsoide(gt, (dx, 0.05 * s, zc(23.0)), (3.05 * s * m + e, 2.15 * s * k + e, 3.3 * s + e))
-            abd = elipsoide(gt, (dx, -0.05 * s, zc(19.6)), (2.25 * s * k + e, 1.7 * s * k + e, 2.5 * s + e))
-            pelv = elipsoide(g, (dx, 0.3 * s, zc(16.6)), (3.15 * s * k + e, 2.3 * s * k + e, 2.5 * s + e))
+            torax = elipsoide(gt, (dx, 0.05 * s, zc(23.0)), (2.85 * s * m + e, 2.05 * s * k + e, 3.2 * s + e))
+            abd = elipsoide(gt, (dx, -0.05 * s, zc(19.8)), (1.95 * s * k + e, 1.55 * s * k + e, 2.3 * s + e))
+            pelv = elipsoide(g, (dx, 0.3 * s, zc(16.5)), (3.35 * s * k + e, 2.35 * s * k + e, 2.5 * s + e))
         else:
-            torax = elipsoide(gt, (dx, 0.1 * s, zc(23.1)), (3.55 * s * m + e, 2.45 * s * k + e, 3.5 * s + e))
-            abd = elipsoide(gt, (dx, -0.05 * s, zc(19.6)), (2.75 * s * k + e, 1.95 * s * k + e, 2.6 * s + e))
+            torax = elipsoide(gt, (dx, 0.1 * s, zc(23.2)), (3.8 * s * m + e, 2.5 * s * k + e, 3.55 * s + e))
+            abd = elipsoide(gt, (dx, -0.05 * s, zc(19.6)), (2.6 * s * k + e, 1.9 * s * k + e, 2.6 * s + e))
             pelv = elipsoide(g, (dx, 0.3 * s, zc(16.6)), (3.05 * s * k + e, 2.2 * s * k + e, 2.3 * s + e))
         t = smin(smin(torax, abd, 1.6 * s), pelv, 1.4 * s)
         for sx in (-1, 1):
             if f:
-                t = smin(t, esfera(gt, (dx + sx * 1.3 * s, -1.75 * s, zc(23.2)), 1.3 * s + e), 0.7 * s)
+                t = smin(t, esfera(gt, (dx + sx * 1.3 * s, -1.7 * s, zc(23.0)), 1.42 * s + e), 0.55 * s)
             else:
                 t = smin(t, elipsoide(gt, (dx + sx * 1.6 * s, -1.65 * s, zc(24.0)), (1.75 * s * m + e, 0.95 * s + e, 1.35 * s + e)), 0.7 * s)
             t = smin(t, elipsoide(gt, (dx + sx * 1.5 * s, 1.65 * s, zc(24.4)), (1.5 * s + e, 0.9 * s + e, 1.7 * s + e)), 0.8 * s)     # omoplatas
-        om = (3.35 if f else 3.95) * s
+        om = (3.15 if f else 4.15) * s
         t = smin(t, capsula(gt, (dx - om * 0.75, 0.35 * s, zc(25.8)), (dx + om * 0.75, 0.35 * s, zc(25.8)), (1.05 if f else 1.3) * s * m + e), 1.3 * s)
         return smin(t, capsula(gt, (dx - 1.4 * s, 0.6 * s, zc(26.3)), (dx + 1.4 * s, 0.6 * s, zc(26.3)), (0.9 if f else 1.25) * s + e), 1.1 * s)
     if nome == "gluteo":
@@ -213,7 +218,7 @@ def _parte(g, J, nome, e, m, k):
         return np.minimum(esfera(g, (dx - 1.3 * s, 1.5 * s, zc(15.9)), r), esfera(g, (dx + 1.3 * s, 1.5 * s, zc(15.9)), r))
     if nome == "pescoco":
         pe = J["pescoco"]
-        return capsula(g, pe, (pe[0], pe[1] - 0.15 * s, pe[2] + 1.7 * s), (1.0 if f else 1.2) * s + e)
+        return capsula(g, pe, (pe[0], pe[1] - 0.15 * s, pe[2] + 1.7 * s), (0.85 if f else 1.2) * s + e)
     parte, lado = nome.rsplit("_", 1)
     sx = -1 if lado == "e" else 1
     if parte in ("braco", "antebraco", "mao"):
@@ -290,11 +295,11 @@ def pe_(g, a, s, e=0.0):
 
 
 # ------------------------------------------------------------------ cabeça
-def cabeca(g, J, cabelo="curto", barba=None, expressao="seria", escala=1.12):
+def cabeca(g, J, cabelo="curto", barba=None, expressao="seria", escala=None):
     """cabeça heroica (um pouco grande) com rosto e cabelo. Devolve (cabeça, cabelo|None).
     cabelo: careca, raspado, curto, topete, longo, rabo, coque, trancas, moicano, chanel."""
     f = J["sexo"] == "f"
-    s = J["s"] * escala
+    s = J["s"] * (CAB if escala is None else escala)
     c = _v(J["cabeca"])
     R = np.array(mul(rot_z(J.get("giro", 0) + J.get("cabeca_giro", 0)), rot_x(-J.get("cabeca_inclina", 0))))
     gh = Vista(g, tuple(c), R)
@@ -308,12 +313,14 @@ def cabeca(g, J, cabelo="curto", barba=None, expressao="seria", escala=1.12):
         h = smin(h, elip_l(X - sx * jaw_w, Y + 0.55 * s, Z + 1.35 * s, 0.55 * s, 0.9 * s, 0.75 * s), 0.6 * s)
     h = smin(h, elip_l(X, Y + 1.5 * s, Z + 1.95 * s, (0.55 if f else 0.75) * s, 0.55 * s, (0.5 if f else 0.6) * s), 0.6 * s)
     # testa e sobrancelhas
-    h = smin(h, capsula_l(X, Y, Z, (-1.0 * s, -1.75 * s, 0.5 * s), (1.0 * s, -1.75 * s, 0.5 * s), (0.25 if f else 0.33) * s), 0.35 * s)
+    h = smin(h, capsula_l(X, Y, Z, (-1.0 * s, -1.75 * s, 0.5 * s), (1.0 * s, -1.75 * s, 0.5 * s), (0.22 if f else 0.36) * s), 0.3 * s)
     for sx in (-1, 1):
         # órbita funda, globo, pálpebra superior
-        h = menos(h, elip_l(X - sx * 0.72 * s, Y + 2.0 * s, Z - 0.05 * s, 0.48 * s, 0.4 * s, 0.36 * s), 0.18 * s)
+        h = menos(h, elip_l(X - sx * 0.72 * s, Y + 2.0 * s, Z - 0.05 * s, 0.52 * s, 0.46 * s, 0.4 * s), 0.16 * s)
         h = np.minimum(h, elip_l(X - sx * 0.72 * s, Y + 1.72 * s, Z - 0.03 * s, 0.33 * s, 0.26 * s, 0.24 * s))
         h = smin(h, capsula_l(X, Y, Z, (sx * 0.45 * s, -1.92 * s, 0.17 * s), (sx * 1.05 * s, -1.82 * s, 0.14 * s), 0.08 * s), 0.08 * s)
+        # sulco nariz-boca
+        h = menos(h, capsula_l(X, Y, Z, (sx * 0.5 * s, -2.12 * s, -0.75 * s), (sx * 0.72 * s, -1.95 * s, -1.45 * s), 0.07 * s), 0.08 * s)
         # maçã do rosto
         h = smin(h, elip_l(X - sx * 1.05 * s, Y + 1.45 * s, Z + 0.55 * s, 0.5 * s, 0.4 * s, 0.4 * s), 0.4 * s)
         # orelha
@@ -411,6 +418,22 @@ def ondas(g, n=3.0, prof=0.1, eixo=None):
     return prof * np.abs(np.sin(g.z * n))
 
 
+def pano(g, J, d, eixo_a, eixo_b, amp=0.12, freq=2.6, semente=0):
+    """dobras de pano em espiral em volta de um segmento (a->b): vincos que torcem e mudam de força,
+    como tecido amassado (não anéis perfeitos)."""
+    s = J["s"]
+    a, b = _v(eixo_a), _v(eixo_b)
+    u = _n(b - a)
+    rx, ry, rz = g.x - a[0], g.y - a[1], g.z - a[2]
+    t = rx * u[0] + ry * u[1] + rz * u[2]
+    p0 = _n(np.cross(u, (0.3, 0.2, 1.0)) if abs(u[2]) < 0.9 else np.cross(u, (1.0, 0, 0)))
+    p1 = np.cross(u, p0)
+    ang = np.arctan2(rx * p1[0] + ry * p1[1] + rz * p1[2], rx * p0[0] + ry * p0[1] + rz * p0[2])
+    var = ruido_cel(g, 3.0 * s, 50 + semente)                 # variação lenta: dobras largas que mudam de força
+    onda = 1 - np.abs(np.sin(t * freq / s + ang + var * 1.2))   # vinco = crista estreita, vale largo
+    return d - amp * s * (onda ** 3) * (0.5 + 0.5 * np.clip(var * 2 + 0.5, 0, 1))
+
+
 def manga(g, J, lado, e=0.32, ate=1.0, punho=0.25, folga_cot=0.1):
     """manga do ombro até a fração `ate` do antebraço (0 = curta no meio do braço, 1 = no pulso), com punho."""
     s = J["s"]
@@ -424,6 +447,7 @@ def manga(g, J, lado, e=0.32, ate=1.0, punho=0.25, folga_cot=0.1):
     # vincos no cotovelo (do lado de dentro) e enrugado no punho
     r_c = np.sqrt((g.x - co[0]) ** 2 + (g.y - co[1]) ** 2 + (g.z - co[2]) ** 2)
     m = m + 0.13 * s * np.clip(1 - r_c / (2.0 * s), 0, 1) * np.abs(np.sin(r_c * 4.2 / s))
+    m = pano(g, J, m, o, co, amp=0.08, freq=2.2, semente=1 if lado == "e" else 2)
     if punho:
         anel = np.maximum(partes(g, J, e=(e + punho) * s)["antebraco_" + lado], trecho(g, co, w, ate - 0.12, ate))
         m = np.minimum(m, anel)
@@ -440,6 +464,12 @@ def tronco_veste(g, J, e=0.35, z_barra=None, barra=0.0, decote=None, aberto=0.0,
         aba = np.maximum(partes(g, J, e=(e + barra) * s)["tronco"], np.maximum(zb - g.z, g.z - zb - 2.0 * s))
         t = smin(t, aba, 0.5 * s)
     t = np.maximum(t, zb - g.z)
+    # dobras diagonais da axila para a cintura e franzido acima da barra
+    pc, pv = J["peito"], J["pelve"]
+    fx = np.abs(g.x - pc[0])
+    jan = np.clip((pc[2] + 1.0 * s - g.z) / (4.0 * s), 0, 1) * np.clip((g.z - zb) / (1.0 * s), 0, 1) * np.clip(fx / (1.6 * s) - 0.3, 0, 1)
+    t = t - 0.13 * s * jan * (1 - np.abs(np.sin((fx * 0.8 + g.z) * 1.9 / s + ruido_cel(g, 3.0 * s, 61) * 1.2))) ** 3
+    t = t + 0.1 * s * np.clip(1 - (g.z - zb) / (1.8 * s), 0, 1) * np.abs(np.sin(np.arctan2(g.y - pv[1], g.x - pv[0]) * 9))
     pe = J["pescoco"]
     t = menos(t, capsula(g, (pe[0], pe[1] - 0.1 * s, pe[2] - 0.6 * s), (pe[0], pe[1] - 0.1 * s, pe[2] + 3 * s), 1.1 * s), 0.2 * s)   # gola redonda
     if decote:
@@ -468,6 +498,10 @@ def calca(g, J, e=0.3, bainha=None, larga=0.0):
         # vincos atrás do joelho e franzido acima da bota
         r_j = np.sqrt((g.x - j[0]) ** 2 + (g.y - j[1]) ** 2 + (g.z - j[2]) ** 2)
         c = c + 0.12 * s * np.clip(1 - r_j / (2.0 * s), 0, 1) * np.abs(np.sin(r_j * 3.8 / s))
+        # pano amassado na coxa e sanfonado acima do tornozelo
+        c = pano(g, J, c, J["quadril_" + lado], j, amp=0.07, freq=1.6, semente=3 if lado == "e" else 4)
+        r_a = np.sqrt((g.x - a[0]) ** 2 + (g.y - a[1]) ** 2 + (g.z - a[2]) ** 2)
+        c = c + 0.14 * s * np.clip(1 - np.abs(r_a - 3.0 * s) / (1.6 * s), 0, 1) * np.abs(np.sin(r_a * 4.0 / s))
     return c
 
 
@@ -526,7 +560,7 @@ def colete_tatico(g, J, e=0.95):
     t = menos(t, capsula(g, (pe[0], pe[1] - 0.3 * s, pe[2] - 1.8 * s), (pe[0], pe[1] - 0.3 * s, pe[2] + 3 * s), 1.6 * s), 0.3 * s)
     for lado in ("e", "d"):                                                       # cava das mangas
         o = J["ombro_" + lado]
-        t = menos(t, esfera(g, (o[0] * 1.12, o[1], o[2] - 1.3 * s), 1.4 * s), 0.3 * s)
+        t = menos(t, esfera(g, (o[0] * 1.15, o[1], o[2] - 1.5 * s), 1.05 * s), 0.25 * s)
     c = J["cintura"]
     yf = c[1] - (2.0 + e) * s
     for sx in (-1.75, 0.0, 1.75):                                                  # três porta-carregadores
@@ -554,7 +588,7 @@ def sobretudo(g, J, e=0.4, comp=0.55, aberto=1.1):
     r = (3.3 * s + e * s) + 1.5 * s * tt
     rad = np.sqrt(((g.x - p[0]) / 1.0) ** 2 + ((g.y - p[1] - 0.2 * s) / 0.8) ** 2)
     aba = np.maximum(np.abs(rad - r + 0.25 * s) - 0.3 * s, np.maximum(zb - g.z, g.z - zt))
-    aba = aba + 0.22 * s * np.abs(np.sin(np.arctan2(g.y - p[1], g.x - p[0]) * 6 + 0.5)) * tt
+    aba = aba + 0.3 * s * np.abs(np.sin(np.arctan2(g.y - p[1], g.x - p[0]) * 6 + 0.5 + 0.7 * ruido_cel(g, 3.0 * s, 72))) ** 0.7 * tt
     aba = menos(aba, np.maximum(np.abs(g.x - p[0]) - aberto * s * (0.6 + 1.6 * tt), g.y - p[1] + 0.5 * s), 0.2 * s)     # abertura da frente
     return smin(t, aba, 0.4 * s)
 
@@ -570,7 +604,9 @@ def saia(g, J, z_topo=None, r_topo=None, r_chao=None, comp=1.0, dobras=11, rasga
     t = np.clip((zt - g.z) / max(zt - zb, 1e-3), 0, 1)
     r = rt + (rc - rt) * t ** 0.85
     rad = np.sqrt(((g.x - p[0]) / 1.0) ** 2 + ((g.y - p[1] - 0.2 * s) / 0.82) ** 2)
-    d = np.maximum(rad - r - 0.3 * s * np.abs(np.sin(np.arctan2(g.y - p[1], g.x - p[0]) * dobras * 0.5)) * t, np.maximum(zb - g.z, g.z - zt))
+    an = np.arctan2(g.y - p[1], g.x - p[0])
+    dob = np.abs(np.sin(an * dobras * 0.5 + 0.8 * ruido_cel(g, 3.0 * s, 71) + 0.3 * np.sin(g.z * 0.6 / s)))
+    d = np.maximum(rad - r - 0.42 * s * dob ** 0.7 * t, np.maximum(zb - g.z, g.z - zt))
     if rasgada:
         d = np.maximum(d, zb + 1.2 * s * np.clip(ruido_cel(g, 1.4, 31), 0, None) - g.z)
     if aberta:
@@ -601,7 +637,7 @@ def capa(g, J, comp=1.0, larg=1.0, vento=0.0, capuz=False):
 
 
 def capuz_caido(g, J):
-    s = J["s"] * 1.12
+    s = J["s"] * CAB
     h = _v(J["cabeca"])
     c = h + _v((0, 2.0 * s, -2.9 * s))
     dobra = np.abs(elipsoide(g, tuple(c), (2.3 * s, 1.15 * s, 1.0 * s))) - 0.28 * s
@@ -611,7 +647,7 @@ def capuz_caido(g, J):
 
 def capuz(g, J, fundo=0.0):
     """capuz levantado cobrindo a cabeça (rosto na sombra); fundo > 0 deixa o rosto mais escondido."""
-    s = J["s"] * 1.12
+    s = J["s"] * CAB
     h = _v(J["cabeca"])
     R = np.array(mul(rot_z(J.get("giro", 0) + J.get("cabeca_giro", 0)), rot_x(-J.get("cabeca_inclina", 0))))
     gh = Vista(g, tuple(h), R)
@@ -679,7 +715,7 @@ def greva(g, J, lado, e=0.45):
 
 
 def elmo(g, J, tipo="aberto"):
-    s = J["s"] * 1.12
+    s = J["s"] * CAB
     h = _v(J["cabeca"])
     R = np.array(mul(rot_z(J.get("giro", 0) + J.get("cabeca_giro", 0)), rot_x(-J.get("cabeca_inclina", 0))))
     gh = Vista(g, tuple(h), R)

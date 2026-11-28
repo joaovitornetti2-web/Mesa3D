@@ -18,7 +18,7 @@ for alvo in sys.argv[1:]:
     for v, el, az in VISTAS:
         png = f"{S}/{nome}_{v}.png"
         job = dict(partes=partes, variantes={png: {p["papel"]: ARGILA[p["papel"]] for p in partes}}, elevacao=el, azimute=az,
-                   tamanho=[520, 700], folga=float(os.environ.get("FOLGA", 0.66)), amostras=20, estudio="vivo")
+                   tamanho=[520, 700], folga=float(os.environ.get("FOLGA", 0.66)), amostras=20, estudio=os.environ.get("ESTUDIO", "creme"))
         jf = f"{S}/{nome}_{v}.json"
         json.dump(job, open(jf, "w"))
         r = subprocess.run(["blender", "-b", "-noaudio", "-P", RENDER, "--", jf], capture_output=True, text=True)
