@@ -11,7 +11,12 @@ O objetivo é entregar um arquivo que o usuário abre no Bambu Studio e imprime 
 - `printer-profile.json` – mesa (256³ mm, margem 6 mm), bico 0.4, camadas, paredes mínimas, folgas, ímãs, grade de RPG (25.4 mm). **Leia antes de dimensionar qualquer coisa.** Valores com `"calibrado": false` são chutes iniciais; quando o usuário trouxer o resultado do gauge, atualize o JSON *e* as constantes de `lib/mesa3d.scad` (os dois precisam bater).
 - `lib/mesa3d.scad` – constantes e módulos: `furo_ima()`, `gravar()`, `tile_chao(nx, ny, altura, sulco, imas)`.
 - `scripts/preview.sh modelo.scad [3mf]` – gera STL (+3MF), PNG de prévia e roda a checagem.
-- `scripts/vistas.py modelo.scad|stl|obj|3mf|glb [-o saida.png]` – folha com 4 vistas (frente, lado, topo, 3/4), régua em mm e dimensões. Precisa de `openscad`, `blender` e `xvfb-run`.
+- `scripts/vistas.py MODELO [opções]` – o seu "olho": folha com FRENTE, LADO, TOPO, BAIXO, 3/4 e CORTE, régua em mm e dimensões; peças separadas saem em cores diferentes. Aceita .scad .stl .obj .3mf .glb .ply. Opções (detalhes em `--help`):
+  - `--ref imagem.png[:vista]` – compara a silhueta com uma referência do usuário (IoU + "modelo X% mais largo"). Use sempre que houver foto/desenho.
+  - `--antes versao_antiga` – gera também `_antes_depois.png` (verde adicionado, vermelho removido, amarelo superfície mudou). Use ao corrigir um modelo para mostrar o que mudou.
+  - `--corte y|x|z[:mm]` – seção exata (padrão: plano Y no meio); mostra espessura de parede, cavidades, furos de ímã (`--corte z:1.5`).
+  - `--bonito` – render Cycles para mostrar ao usuário; o padrão é melhor para conferir forma.
+- `scripts/setup_ambiente.sh` – instala OpenSCAD, Blender, Xvfb e libs Python (idempotente). Se `openscad`/`blender` faltarem, rode antes de tudo.
 - `scripts/check_mesh.py arquivo.stl` – malha fechada, normais, cabe na mesa (inclusive na diagonal), volume/peso, paredes finas. Código 1 = não imprimir.
 - `models/calibracao/` (na raiz do repo) – gauge de tolerância e tile 2×2 de teste.
 
@@ -24,7 +29,7 @@ O objetivo é entregar um arquivo que o usuário abre no Bambu Studio e imprime 
    - Folga é por lado: furo = peça + 2×folga. Use `FOLGA_JUSTA` para encaixe firme, `FOLGA_DESL` para algo que gira/desliza.
    - Furos de ímã abertos por baixo (o usuário cola o ímã depois); peças com ímã precisam de polaridade consistente – avise.
    - Peça maior que ~244 mm: divida com encaixe em vez de escalar.
-4. **Gere e cheque:** `.claude/skills/mesa3d-print/scripts/preview.sh models/.../peca.scad 3mf`. Depois rode `scripts/vistas.py` e abra a folha com Read: confira silhueta de frente, de lado e de cima contra a referência/intenção, corrija e repita antes de entregar (uma vista só esconde erros de profundidade e proporção). Se o checker reprovar, conserte antes de entregar; avisos de parede fina valem uma olhada no modelo.
+4. **Gere e cheque:** `.claude/skills/mesa3d-print/scripts/preview.sh models/.../peca.scad 3mf`. Depois rode `scripts/vistas.py` (com `--ref` se houver referência, `--antes` se for correção) e abra a folha com Read: confira silhuetas, o fundo (BAIXO) e o CORTE contra a intenção; corrija e repita antes de entregar – uma vista só esconde erros de profundidade e proporção. IoU abaixo de ~85% contra uma referência ortográfica indica proporção errada. Se o checker reprovar, conserte antes de entregar; avisos de parede fina valem uma olhada no modelo.
 5. **Entregue** o `.3mf` (abre direto no Bambu Studio) e o PNG, com: tamanho, peso aproximado, orientação na mesa, se precisa de suporte, camada sugerida (0.2 padrão, 0.12 para detalhes) e quais valores ainda não estão calibrados.
 
 ## Multicolor (AMS lite, até 4 cores)

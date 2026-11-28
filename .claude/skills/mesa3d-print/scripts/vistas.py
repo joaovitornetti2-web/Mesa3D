@@ -1,25 +1,52 @@
 #!/usr/bin/env python3
-"""Folha de vistas de um modelo: frente, lado, topo e 3/4 numa imagem só, com
-régua em mm e dimensões. É o "olho" do Claude para comparar e iterar o modelo.
+"""Folha de vistas de um modelo — o "olho" do Claude para conferir e iterar.
 
 Uso:
-  vistas.py modelo.scad|.stl|.obj|.3mf|.glb [-o saida.png] [--tam 700] [--bonito]
+  vistas.py MODELO [-o saida.png] [--tam 560] [--bonito]
+            [--corte y|x|z[:mm]] [--ref imagem.png[:vista]]... [--antes MODELO_ANTIGO]
 
-  --bonito  EXPERIMENTAL: usa Cycles (luz realista, contraste ainda fraco).
-            Padrão: Workbench com cavity e contorno (~5 s, realça vincos e detalhes;
-            é o melhor modo para conferir forma).
-.scad é convertido com OpenSCAD; .3mf é convertido com trimesh.
+MODELO: .scad .stl .obj .3mf .glb/.gltf .ply
+  Arquivos com várias peças (3mf/glb/obj com objetos separados) saem coloridos,
+  uma cor por peça.
+
+Folha principal (3×2): FRENTE, LADO, TOPO / BAIXO, 3/4, CORTE — com régua em mm.
+  --corte   plano do corte: y (padrão, visto de frente), x (visto de lado) ou
+            z (visto de cima). ":mm" = posição medida a partir do mínimo daquele
+            eixo; sem ela, corta no meio. Ex.: --corte z:1.5 (fatia rente ao fundo).
+  --ref     imagem de referência (foto, desenho, render) comparada com a silhueta
+            de uma vista (frente por padrão; aceita frente, lado, topo, baixo,
+            tras, esquerda). Fundo liso ou PNG transparente funcionam melhor.
+            Acrescenta uma linha: referência | modelo | sobreposição, com IoU e
+            diferença de proporção. Pode repetir --ref para várias vistas.
+  --antes   versão anterior do modelo: gera também <saida>_antes_depois.png com
+            antes | depois | diferença (verde = adicionado, vermelho = removido,
+            amarelo = superfície mudou), no mesmo enquadramento e escala.
+  --bonito  Cycles com luz de estúdio (~20 s): para mostrar ao usuário.
+            Padrão: Workbench com cavity e contorno (~5 s), melhor para conferir forma.
+
+Falta openscad/blender? rode scripts/setup_ambiente.sh.
 """
 import argparse
+import json
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+import trimesh
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 AQUI = Path(__file__).resolve().parent
+FUNDO = (236, 236, 240)
+ROTULOS = {"frente": "FRENTE (de -Y)", "lado": "LADO DIREITO (de +X)", "topo": "TOPO (de cima)",
+           "baixo": "BAIXO (peça virada de lado)", "iso": "3/4", "tras": "TRÁS (de +Y)",
+           "esquerda": "LADO ESQUERDO (de -X)"}
+# eixos de tela (direita, cima) de cada vista ortográfica: índice do eixo e sinal
+EIXOS_TELA = {"frente": ((0, 1), (2, 1)), "tras": ((0, -1), (2, 1)),
+              "lado": ((1, 1), (2, 1)), "esquerda": ((1, -1), (2, 1)),
+              "topo": ((0, 1), (1, 1)), "baixo": ((0, -1), (1, 1))}
 
 
 def fonte(px):
@@ -30,28 +57,68 @@ def fonte(px):
     return ImageFont.load_default()
 
 
-def para_malha(entrada: Path, tmp: Path) -> Path:
+# ---------------------------------------------------------------- malhas
+def carregar_pecas(entrada: Path, tmp: Path, prefixo: str):
+    """Converte qualquer entrada em uma lista de STLs (uma por peça) + malha unida."""
     ext = entrada.suffix.lower()
     if ext == ".scad":
-        stl = tmp / (entrada.stem + ".stl")
+        stl = tmp / f"{prefixo}.stl"
         r = subprocess.run(["openscad", "-o", str(stl), str(entrada)],
                            capture_output=True, text=True)
         if r.returncode != 0 or not stl.exists():
             sys.exit("OpenSCAD falhou:\n" + r.stderr[-2000:])
-        return stl
-    if ext == ".3mf":
-        import trimesh
-        m = trimesh.load(entrada, force="mesh")
-        stl = tmp / (entrada.stem + ".stl")
-        m.export(stl)
-        return stl
-    return entrada
+        pecas = [trimesh.load(stl, force="mesh")]
+    else:
+        obj = trimesh.load(entrada)
+        if isinstance(obj, trimesh.Scene):
+            pecas = [g for g in obj.dump() if isinstance(g, trimesh.Trimesh) and len(g.faces)]
+        else:
+            pecas = [obj]
+        if ext in (".glb", ".gltf"):  # glTF é Y-para-cima; impressão é Z-para-cima
+            rot = trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])
+            for p in pecas:
+                p.apply_transform(rot)
+    if not pecas:
+        sys.exit(f"nenhuma malha em {entrada}")
+    caminhos = []
+    for i, p in enumerate(pecas):
+        c = tmp / f"{prefixo}_{i}.stl"
+        p.export(c)
+        caminhos.append(str(c))
+    return caminhos, trimesh.util.concatenate(pecas)
 
 
-def regua(d: ImageDraw.ImageDraw, x, y, mm_px, largura_max, f):
-    # escolhe um comprimento "redondo" que caiba em ~1/3 da imagem
+def renderizar(malhas, pasta: Path, vistas, tam, motor, centro, raio, ortho):
+    pasta.mkdir(exist_ok=True)
+    cfg = pasta / "cfg.json"
+    cfg.write_text(json.dumps({"malhas": malhas, "saida": str(pasta), "tam": tam,
+                               "motor": motor, "centro": list(centro), "raio": raio,
+                               "ortho": ortho, "vistas": vistas}))
+    cmd = ["blender", "-b", "--factory-startup", "-P", str(AQUI / "_blender_vistas.py"),
+           "--", str(cfg)]
+    if motor == "WORKBENCH" and shutil.which("xvfb-run"):
+        cmd = ["xvfb-run", "-a"] + cmd
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    falta = [v for v in vistas if not (pasta / f"{v}.png").exists()]
+    if r.returncode != 0 or falta:
+        sys.exit("Blender falhou:\n" + (r.stdout + r.stderr)[-3000:])
+    return {v: Image.open(pasta / f"{v}.png").convert("RGBA") for v in vistas}
+
+
+# ---------------------------------------------------------------- desenho
+def sobre_fundo(img_rgba, cor=FUNDO):
+    base = Image.new("RGBA", img_rgba.size, (*cor, 255))
+    return Image.alpha_composite(base, img_rgba).convert("RGB")
+
+
+def mascara(img_rgba):
+    return np.array(img_rgba.split()[-1]) > 127
+
+
+def regua(d, x, y, mm_px, largura, f):
+    alvo = 1
     for mm in (1, 2, 5, 10, 20, 25, 50, 100, 200):
-        if mm / mm_px > largura_max / 3:
+        if mm / mm_px > largura / 3:
             break
         alvo = mm
     px = alvo / mm_px
@@ -61,52 +128,243 @@ def regua(d: ImageDraw.ImageDraw, x, y, mm_px, largura_max, f):
     d.text((x + px + 8, y - 9), f"{alvo:g} mm", fill=(30, 30, 30), font=f)
 
 
+def painel(folha, img, x, y, T, titulo, f, mm_px=None, linhas=()):
+    folha.paste(img, (x, y))
+    d = ImageDraw.Draw(folha)
+    d.rectangle([x, y, x + T - 1, y + T - 1], outline=(180, 180, 185), width=2)
+    d.text((x + 12, y + 10), titulo, fill=(40, 40, 40), font=f)
+    for i, t in enumerate(linhas):
+        d.text((x + 12, y + 36 + 24 * i), t, fill=(40, 40, 40), font=f)
+    if mm_px:
+        regua(d, x + 16, y + T - 24, mm_px, T, f)
+
+
+def corte(malha, eixo, pos_mm, centro, mm_px, T, fundo_vista):
+    """Seção exata da malha por um plano, desenhada na mesma escala da vista."""
+    i = "xyz".index(eixo)
+    vista = {"y": "frente", "x": "lado", "z": "topo"}[eixo]
+    origem = np.array(centro, float)
+    if pos_mm is not None:
+        origem[i] = malha.bounds[0][i] + pos_mm
+    normal = np.zeros(3)
+    normal[i] = 1
+    img = sobre_fundo(fundo_vista)
+    # silhueta da vista bem clara, só para contexto
+    img = Image.blend(img, Image.new("RGB", img.size, FUNDO), 0.75)
+    secao = malha.section(plane_origin=origem, plane_normal=normal)
+    area = 0.0
+    if secao is not None:
+        (ex, sx), (ey, sy) = EIXOS_TELA[vista]
+        acum = Image.new("1", (T, T), 0)
+        for laco in secao.discrete:
+            pts = [(T / 2 + sx * (p[ex] - centro[ex]) / mm_px,
+                    T / 2 - sy * (p[ey] - centro[ey]) / mm_px) for p in laco]
+            if len(pts) < 3:
+                continue
+            m = Image.new("1", (T, T), 0)
+            ImageDraw.Draw(m).polygon(pts, fill=1)
+            acum = ImageChops.logical_xor(acum, m)  # par-ímpar: furos ficam vazios
+        cheio = np.array(acum)
+        area = cheio.sum() * mm_px ** 2
+        arr = np.array(img)
+        arr[cheio] = (205, 70, 60)
+        # hachura diagonal
+        yy, xx = np.mgrid[0:T, 0:T]
+        arr[cheio & (((xx + yy) // 4) % 3 == 0)] = (150, 40, 35)
+        img = Image.fromarray(arr)
+        d = ImageDraw.Draw(img)
+        for laco in secao.discrete:
+            pts = [(T / 2 + sx * (p[ex] - centro[ex]) / mm_px,
+                    T / 2 - sy * (p[ey] - centro[ey]) / mm_px) for p in laco]
+            if len(pts) >= 2:
+                d.line(pts + [pts[0]], fill=(60, 15, 10), width=2)
+    pos = origem[i] - malha.bounds[0][i]
+    return img, vista, f"plano {eixo.upper()} a {pos:.1f} mm do mínimo", f"área {area:.0f} mm²"
+
+
+def mascara_referencia(caminho):
+    ref = Image.open(caminho)
+    if ref.mode in ("RGBA", "LA") or "transparency" in ref.info:
+        a = np.array(ref.convert("RGBA"))[..., 3]
+        if a.min() < 128:
+            return ref.convert("RGBA"), a > 127
+    g = np.array(ref.convert("L")).astype(float)
+    borda = np.concatenate([g[0], g[-1], g[:, 0], g[:, -1]])
+    fundo = np.median(borda)
+    m = np.abs(g - fundo) > max(25, 2.5 * borda.std())
+    return ref.convert("RGBA"), m
+
+
+def caixa(m):
+    ys, xs = np.nonzero(m)
+    if len(xs) == 0:
+        return None
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def comparar_ref(ref_path, img_vista, T):
+    ref_rgba, m_ref = mascara_referencia(ref_path)
+    m_mod = mascara(img_vista)
+    cr, cm = caixa(m_ref), caixa(m_mod)
+    if cr is None or cm is None:
+        return None
+    # escala a silhueta da referência para a altura da do modelo e centraliza
+    rw, rh = cr[2] - cr[0], cr[3] - cr[1]
+    mw, mh = cm[2] - cm[0], cm[3] - cm[1]
+    esc = mh / rh
+    nw, nh = max(1, round(rw * esc)), mh
+    recorte = Image.fromarray(m_ref[cr[1]:cr[3], cr[0]:cr[2]].astype(np.uint8) * 255)
+    recorte = recorte.resize((nw, nh), Image.NEAREST)
+    alinhada = Image.new("L", (T, T), 0)
+    cx = (cm[0] + cm[2]) // 2
+    alinhada.paste(recorte, (cx - nw // 2, cm[1]))
+    m_ref_al = np.array(alinhada) > 127
+    inter = (m_ref_al & m_mod).sum()
+    uniao = (m_ref_al | m_mod).sum()
+    iou = inter / uniao if uniao else 0
+    prop = (mw / mh) / (rw / rh)
+    arr = np.full((T, T, 3), 250, np.uint8)
+    arr[m_mod & ~m_ref_al] = (220, 70, 60)    # só no modelo
+    arr[m_ref_al & ~m_mod] = (60, 110, 220)   # só na referência
+    arr[m_ref_al & m_mod] = (175, 175, 180)   # coincide
+    sobre = Image.fromarray(arr)
+    # referência original, cabendo no painel
+    ref_img = sobre_fundo(ref_rgba, (255, 255, 255))
+    ref_img.thumbnail((T - 20, T - 60))
+    painel_ref = Image.new("RGB", (T, T), (255, 255, 255))
+    painel_ref.paste(ref_img, ((T - ref_img.width) // 2, 50 + (T - 60 - ref_img.height) // 2))
+    if prop > 1.03:
+        txt_prop = f"modelo {100 * (prop - 1):.0f}% mais largo que a ref."
+    elif prop < 0.97:
+        txt_prop = f"modelo {100 * (1 / prop - 1):.0f}% mais estreito que a ref."
+    else:
+        txt_prop = "proporção larg/alt confere (±3%)"
+    return painel_ref, sobre, iou, txt_prop
+
+
+def diferenca(antes, depois):
+    ma, md = mascara(antes), mascara(depois)
+    ga = np.array(sobre_fundo(antes).convert("L")).astype(int)
+    gd = np.array(sobre_fundo(depois).convert("L")).astype(int)
+    arr = np.array(sobre_fundo(depois))
+    arr = (arr * 0.35 + 255 * 0.65).astype(np.uint8)  # depois, desbotado
+    mudou = ma & md & (np.abs(ga - gd) > 30)
+    arr[mudou] = (235, 190, 30)
+    arr[md & ~ma] = (50, 170, 70)
+    arr[ma & ~md] = (215, 50, 45)
+    n = int(mudou.sum() + (md & ~ma).sum() + (ma & ~md).sum())
+    return Image.fromarray(arr), n
+
+
+# ---------------------------------------------------------------- principal
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("entrada")
     ap.add_argument("-o", "--saida")
-    ap.add_argument("--tam", type=int, default=700)
+    ap.add_argument("--tam", type=int, default=560)
     ap.add_argument("--bonito", action="store_true")
+    ap.add_argument("--corte", default="y")
+    ap.add_argument("--ref", action="append", default=[])
+    ap.add_argument("--antes")
     a = ap.parse_args()
+
+    faltam = [p for p in ("blender",) + (("openscad",) if a.entrada.endswith(".scad") else ())
+              if not shutil.which(p)]
+    if faltam:
+        sys.exit(f"Falta instalar: {', '.join(faltam)}. Rode: bash {AQUI / 'setup_ambiente.sh'}")
 
     entrada = Path(a.entrada).resolve()
     saida = Path(a.saida) if a.saida else entrada.with_name(entrada.stem + "_vistas.png")
     motor = "CYCLES" if a.bonito else "WORKBENCH"
+    T = a.tam
+    eixo, _, pos = a.corte.lower().partition(":")
+    if eixo not in "xyz" or len(eixo) != 1:
+        sys.exit("--corte deve ser x, y ou z (ex.: z:1.5)")
+    pos_mm = float(pos) if pos else None
+
+    refs = []
+    for r in a.ref:
+        caminho, _, vista = r.rpartition(":") if r.rsplit(":", 1)[-1] in EIXOS_TELA else (r, "", "frente")
+        refs.append((Path(caminho or r), vista or "frente"))
 
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        malha = para_malha(entrada, tmp)
-        cmd = ["blender", "-b", "--factory-startup", "-P", str(AQUI / "_blender_vistas.py"),
-               "--", str(malha), str(tmp), str(a.tam), motor]
-        if motor == "WORKBENCH" and shutil.which("xvfb-run"):
-            cmd = ["xvfb-run", "-a"] + cmd
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode != 0 or not (tmp / "iso.png").exists():
-            sys.exit("Blender falhou:\n" + (r.stdout + r.stderr)[-3000:])
+        malhas, unida = carregar_pecas(entrada, tmp, "novo")
+        caixas = [unida.bounds]
+        if a.antes:
+            malhas_antes, unida_antes = carregar_pecas(Path(a.antes).resolve(), tmp, "antigo")
+            caixas.append(unida_antes.bounds)
+        mn = np.min([c[0] for c in caixas], axis=0)
+        mx = np.max([c[1] for c in caixas], axis=0)
+        centro = (mn + mx) / 2
+        raio = float(np.linalg.norm(mx - mn) / 2) or 1.0
+        ortho = raio * 2.15
+        mm_px = ortho / T
 
-        mm_px, dims = (tmp / "escala.txt").read_text().splitlines()
-        mm_px = float(mm_px)
-        dx, dy, dz = (float(v) for v in dims.split())
+        vistas = ["frente", "lado", "topo", "baixo", "iso"]
+        vistas += [v for _, v in refs if v not in vistas]
+        imgs = renderizar(malhas, tmp / "novo", vistas, T, motor, centro, raio, ortho)
 
-        T = a.tam
+        dx, dy, dz = unida.extents
+        linhas_ref = len(refs)
         topo_h = 60
-        folha = Image.new("RGB", (2 * T, 2 * T + topo_h), (255, 255, 255))
+        folha = Image.new("RGB", (3 * T, topo_h + (2 + linhas_ref) * T), (255, 255, 255))
         d = ImageDraw.Draw(folha)
-        f_tit, f_txt = fonte(26), fonte(20)
-        d.text((16, 16), f"{entrada.name}   —   X {dx:.1f}  ×  Y {dy:.1f}  ×  Z {dz:.1f} mm",
+        f_tit, f_txt = fonte(24), fonte(18)
+        extra = f"   ·   {len(malhas)} peças" if len(malhas) > 1 else ""
+        d.text((16, 16), f"{entrada.name}   —   X {dx:.1f} × Y {dy:.1f} × Z {dz:.1f} mm{extra}",
                fill=(20, 20, 20), font=f_tit)
-        rotulos = {"frente": "FRENTE (olhando de -Y)", "lado": "LADO DIREITO (de +X)",
-                   "topo": "TOPO (de cima)", "iso": "3/4"}
-        for i, nome in enumerate(["frente", "lado", "topo", "iso"]):
-            img = Image.open(tmp / f"{nome}.png").convert("RGB")
-            x, y = (i % 2) * T, topo_h + (i // 2) * T
-            folha.paste(img, (x, y))
-            d.rectangle([x, y, x + T - 1, y + T - 1], outline=(180, 180, 185), width=2)
-            d.text((x + 12, y + 10), rotulos[nome], fill=(40, 40, 40), font=f_txt)
-            if nome != "iso":  # ortográficas têm escala real
-                regua(d, x + 16, y + T - 24, mm_px, T, f_txt)
+
+        for i, nome in enumerate(["frente", "lado", "topo", "baixo", "iso"]):
+            x, y = (i % 3) * T, topo_h + (i // 3) * T
+            painel(folha, sobre_fundo(imgs[nome]), x, y, T, ROTULOS[nome], f_txt,
+                   None if nome == "iso" else mm_px)
+        img_c, vista_c, l1, l2 = corte(unida, eixo, pos_mm, centro, mm_px, T,
+                                       imgs[{"y": "frente", "x": "lado", "z": "topo"}[eixo]])
+        painel(folha, img_c, 2 * T, topo_h + T, T, f"CORTE (visto como {vista_c})", f_txt,
+               mm_px, [l1, l2])
+
+        resumo = []
+        for k, (ref, vista) in enumerate(refs):
+            y = topo_h + (2 + k) * T
+            res = comparar_ref(ref, imgs[vista], T)
+            if res is None:
+                d.text((16, y + 16), f"Não achei silhueta em {ref.name} (fundo liso ajuda).",
+                       fill=(180, 30, 30), font=f_txt)
+                continue
+            p_ref, sobre, iou, txt = res
+            painel(folha, p_ref, 0, y, T, f"REFERÊNCIA: {ref.name}", f_txt)
+            painel(folha, sobre_fundo(imgs[vista]), T, y, T, f"MODELO ({vista})", f_txt, mm_px)
+            painel(folha, sobre, 2 * T, y, T, f"SOBREPOSIÇÃO  IoU {iou:.0%}", f_txt, None,
+                   [txt, "vermelho = só no modelo", "azul = só na referência"])
+            resumo.append(f"ref {ref.name} ({vista}): IoU {iou:.0%}, {txt}")
         folha.save(saida)
-    print(saida)
+        print(saida)
+        for r in resumo:
+            print(r)
+
+        if a.antes:
+            ad = ["frente", "lado", "topo", "baixo", "iso"]
+            imgs_a = renderizar(malhas_antes, tmp / "antigo", ad, T, motor, centro, raio, ortho)
+            comp = Image.new("RGB", (3 * T, topo_h + len(ad) * T), (255, 255, 255))
+            dc = ImageDraw.Draw(comp)
+            dc.text((16, 16), f"{Path(a.antes).name}  →  {entrada.name}   (mesma escala)",
+                    fill=(20, 20, 20), font=f_tit)
+            total = 0
+            for k, nome in enumerate(ad):
+                y = topo_h + k * T
+                dif, n = diferenca(imgs_a[nome], imgs[nome])
+                total += n
+                m = None if nome == "iso" else mm_px
+                painel(comp, sobre_fundo(imgs_a[nome]), 0, y, T, f"ANTES · {ROTULOS[nome]}", f_txt, m)
+                painel(comp, sobre_fundo(imgs[nome]), T, y, T, f"DEPOIS · {ROTULOS[nome]}", f_txt, m)
+                painel(comp, dif, 2 * T, y, T, "DIFERENÇA", f_txt, None,
+                       ["verde = adicionado", "vermelho = removido", "amarelo = superfície mudou"]
+                       if k == 0 else [f"{n} px mudaram"])
+            saida2 = saida.with_name(saida.stem + "_antes_depois.png")
+            comp.save(saida2)
+            print(saida2)
+            print("sem diferença visível" if total == 0 else f"{total} px mudaram no total")
 
 
 if __name__ == "__main__":
