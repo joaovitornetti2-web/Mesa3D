@@ -305,19 +305,23 @@ def cabeca(g, J, cabelo="curto", barba=None, expressao="seria", escala=None):
     gh = Vista(g, tuple(c), R)
     X, Y, Z = gh.x - c[0], gh.y - c[1], gh.z - c[2]          # coordenadas da cabeça (frente = −Y)
     cr = elip_l(X, Y - 0.2 * s, Z - 0.35 * s, 1.95 * s, 2.2 * s, 2.15 * s)
-    face = elip_l(X, Y + 0.7 * s, Z + 0.55 * s, (1.5 if f else 1.65) * s, 1.55 * s, 1.85 * s)
+    face = elip_l(X, Y + 0.7 * s, Z + (0.4 if f else 0.55) * s, (1.32 if f else 1.65) * s, 1.5 * s, (1.7 if f else 1.85) * s)
     h = smin(cr, face, 0.9 * s)
     # mandíbula e queixo
-    jaw_w = (1.05 if f else 1.3) * s
-    for sx in (-1, 1):
-        h = smin(h, elip_l(X - sx * jaw_w, Y + 0.55 * s, Z + 1.35 * s, 0.55 * s, 0.9 * s, 0.75 * s), 0.6 * s)
-    h = smin(h, elip_l(X, Y + 1.5 * s, Z + 1.95 * s, (0.55 if f else 0.75) * s, 0.55 * s, (0.5 if f else 0.6) * s), 0.6 * s)
+    if f:   # mandíbula estreita subindo para a orelha, queixo pequeno e arredondado
+        for sx in (-1, 1):
+            h = smin(h, elip_l(X - sx * 0.8 * s, Y + 0.45 * s, Z + 1.05 * s, 0.38 * s, 0.75 * s, 0.55 * s), 0.45 * s)
+        h = smin(h, elip_l(X, Y + 1.45 * s, Z + 1.75 * s, 0.4 * s, 0.42 * s, 0.38 * s), 0.45 * s)
+    else:
+        for sx in (-1, 1):
+            h = smin(h, elip_l(X - sx * 1.3 * s, Y + 0.55 * s, Z + 1.35 * s, 0.55 * s, 0.9 * s, 0.75 * s), 0.6 * s)
+        h = smin(h, elip_l(X, Y + 1.5 * s, Z + 1.95 * s, 0.75 * s, 0.55 * s, 0.6 * s), 0.6 * s)
     # testa e sobrancelhas
     h = smin(h, capsula_l(X, Y, Z, (-1.0 * s, -1.75 * s, 0.5 * s), (1.0 * s, -1.75 * s, 0.5 * s), (0.22 if f else 0.36) * s), 0.3 * s)
     for sx in (-1, 1):
         # órbita funda, globo, pálpebra superior
         h = menos(h, elip_l(X - sx * 0.72 * s, Y + 2.0 * s, Z - 0.05 * s, 0.52 * s, 0.46 * s, 0.4 * s), 0.16 * s)
-        h = np.minimum(h, elip_l(X - sx * 0.72 * s, Y + 1.72 * s, Z - 0.03 * s, 0.33 * s, 0.26 * s, 0.24 * s))
+        h = np.minimum(h, elip_l(X - sx * 0.72 * s, Y + 1.72 * s, Z - 0.03 * s, (0.36 if f else 0.33) * s, 0.26 * s, (0.27 if f else 0.24) * s))
         h = smin(h, capsula_l(X, Y, Z, (sx * 0.45 * s, -1.92 * s, 0.17 * s), (sx * 1.05 * s, -1.82 * s, 0.14 * s), 0.08 * s), 0.08 * s)
         # sulco nariz-boca
         h = menos(h, capsula_l(X, Y, Z, (sx * 0.5 * s, -2.12 * s, -0.75 * s), (sx * 0.72 * s, -1.95 * s, -1.45 * s), 0.07 * s), 0.08 * s)
@@ -390,7 +394,7 @@ def _cabelo(X, Y, Z, s, tipo, f, cr):
         cai = np.maximum(cai, -(Y - 0.15 * s)) + mechas
         d = smin(d, cai, 0.7 * s)
         for sx in (-1, 1):
-            d = smin(d, capsula_l(X, Y, Z, (sx * 1.85 * s, -0.5 * s, -0.4 * s), (sx * 2.0 * s, -0.3 * s, -comp * 0.8 * s), 0.55 * s, 0.35 * s) + mechas, 0.4 * s)
+            d = smin(d, capsula_l(X, Y, Z, (sx * 1.9 * s, 0.45 * s, -0.4 * s), (sx * 2.15 * s, 0.75 * s, -comp * 0.8 * s), 0.55 * s, 0.35 * s) + mechas, 0.4 * s)
     if tipo == "rabo":
         d = smin(d, tubo_l(X, Y, Z, [(0, 2.25 * s, 0.7 * s), (0, 3.0 * s, -0.5 * s), (0, 2.8 * s, -2.6 * s), (0, 2.3 * s, -4.4 * s)],
                            [0.7 * s, 0.75 * s, 0.55 * s, 0.2 * s]) + mechas, 0.35 * s)
@@ -398,7 +402,7 @@ def _cabelo(X, Y, Z, s, tipo, f, cr):
         d = smin(d, elip_l(X, Y - 1.85 * s, Z - 1.5 * s, 1.05 * s, 1.0 * s, 0.95 * s) + mechas, 0.4 * s)
     if tipo == "trancas":
         for sx in (-1, 1):
-            t = tubo_l(X, Y, Z, [(sx * 1.6 * s, 0.7 * s, -0.5 * s), (sx * 1.9 * s, 0.3 * s, -2.4 * s), (sx * 1.8 * s, -0.4 * s, -4.4 * s)], [0.55 * s, 0.5 * s, 0.38 * s])
+            t = tubo_l(X, Y, Z, [(sx * 1.75 * s, 1.0 * s, -0.4 * s), (sx * 2.35 * s, 0.85 * s, -2.4 * s), (sx * 2.5 * s, 0.2 * s, -4.4 * s)], [0.55 * s, 0.5 * s, 0.38 * s])
             t = t + 0.13 * s * np.abs(np.sin(Z * 4.5 / s + X))
             d = smin(d, t, 0.3 * s)
     return d
@@ -588,7 +592,7 @@ def sobretudo(g, J, e=0.4, comp=0.55, aberto=1.1):
     r = (3.3 * s + e * s) + 1.5 * s * tt
     rad = np.sqrt(((g.x - p[0]) / 1.0) ** 2 + ((g.y - p[1] - 0.2 * s) / 0.8) ** 2)
     aba = np.maximum(np.abs(rad - r + 0.25 * s) - 0.3 * s, np.maximum(zb - g.z, g.z - zt))
-    aba = aba + 0.3 * s * np.abs(np.sin(np.arctan2(g.y - p[1], g.x - p[0]) * 6 + 0.5 + 0.7 * ruido_cel(g, 3.0 * s, 72))) ** 0.7 * tt
+    aba = aba - 0.22 * s * (1 - np.abs(np.sin(np.arctan2(g.y - p[1], g.x - p[0]) * 6 + 0.5 + 0.7 * ruido_cel(g, 3.0 * s, 72)))) ** 2 * tt   # dobras para fora (não rasgam o pano)
     aba = menos(aba, np.maximum(np.abs(g.x - p[0]) - aberto * s * (0.6 + 1.6 * tt), g.y - p[1] + 0.5 * s), 0.2 * s)     # abertura da frente
     return smin(t, aba, 0.4 * s)
 
