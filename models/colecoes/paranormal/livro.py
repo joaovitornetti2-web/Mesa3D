@@ -7,7 +7,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from detalhe import *
 
-passo, IMP = args(0.13)
+passo, IMP = args(0.16)   # 0.13 estourava 14 GB de RAM
 LX, LY, H, CAPA = 43.0, 56.0, 42.0, 3.6
 CORTE, F, TP = 30.0, 0.25, 3.0          # altura do corte, folga, altura do tampão
 MN, MX = (-48, -60, 0), (48 + (100 if IMP else 0), 60, 50)

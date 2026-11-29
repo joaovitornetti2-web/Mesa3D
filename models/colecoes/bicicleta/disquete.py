@@ -6,7 +6,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from detalhe import *
 
-passo, IMP = args(0.12)
+passo, IMP = args(0.16)   # 0.12 estourava a RAM
 DX, DY, E = 47.0, 45.0, 4.0
 NOMES = ["MAPA.DAT", "FICHA.EXE", "SAVE.001", "MESA.BAT"]
 

@@ -29,7 +29,8 @@ TRES_MF_ESPECIAL = {"torre_dragao": ["torre_dragao-torre", "torre_dragao-bandeja
 
 
 def limite():
-    resource.setrlimit(resource.RLIMIT_AS, (13_000_000_000, 13_000_000_000))
+    m = int(float(os.environ.get("LIMITE_MEM", 13e9)))   # espaço de endereço por peça; livro/disquete pedem ~15e9
+    resource.setrlimit(resource.RLIMIT_AS, (m, m))
 
 
 def roda(col, nome, passo, imprimir):
