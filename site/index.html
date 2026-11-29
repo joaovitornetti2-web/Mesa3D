@@ -99,7 +99,14 @@ h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; lin
 .loja-cabeca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 8px; }
 .loja-cabeca h2 { font-size: clamp(2rem, 5vw, 2.8rem); }
 .loja-cabeca p { margin: 0; color: var(--tinta-2); max-width: 30em; }
-.filtros { position: sticky; top: 64px; z-index: 20; background: var(--papel); margin: 0 -16px; padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--linha); }
+.filtros-caixa { position: sticky; top: 64px; z-index: 20; background: var(--papel); margin: 0 -16px; border-bottom: 1px solid var(--linha); }
+.filtros { padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.filtros-seta { position: absolute; top: 0; bottom: 0; width: 72px; display: flex; align-items: center; border: 0; padding: 0 8px; cursor: pointer; z-index: 1; color: var(--tinta); font: 900 1.7rem/1 system-ui, sans-serif; }
+.filtros-seta[hidden] { display: none; }
+.filtros-seta.esq { left: 0; justify-content: flex-start; background: linear-gradient(90deg, var(--papel) 60%, transparent); }
+.filtros-seta.dir { right: 0; justify-content: flex-end; background: linear-gradient(270deg, var(--papel) 60%, transparent); }
+.filtros-seta span { display: grid; place-items: center; width: 36px; height: 36px; padding-bottom: 3px; box-sizing: border-box; border-radius: 50%; background: var(--amarelo); box-shadow: 0 2px 0 var(--tinta); }
+.filtros-seta:hover span { filter: brightness(1.05); transform: translateY(-1px); }
 .filtros::-webkit-scrollbar { display: none; }
 .filtros button {
   flex: none; font: 700 .95rem/1 "Nunito", sans-serif; color: var(--tinta-2); background: none; border: 0; cursor: pointer;
@@ -108,7 +115,7 @@ h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; lin
 .filtros button small { font-weight: 600; opacity: .7; margin-left: 4px; }
 .filtros button[aria-pressed="true"] { color: var(--tinta); background: var(--amarelo); }
 .filtros button:hover:not([aria-pressed="true"]) { color: var(--tinta); background: var(--papel-2); }
-@media (min-width: 720px) { .filtros { margin: 0 -28px; padding: 10px 28px; } }
+@media (min-width: 720px) { .filtros-caixa { margin: 0 -28px; } .filtros { padding: 10px 28px; } }
 
 .grupo { padding-top: 30px; scroll-margin-top: 130px; }
 .grupo[hidden] { display: none; }
@@ -282,7 +289,11 @@ footer .logo .d20 { fill: var(--creme); }
         <h2 id="t-loja">Loja</h2>
         <p>Toca numa peça para ver as cores, as medidas e pedir pelo WhatsApp.</p>
       </div>
-      <div class="filtros" role="group" aria-label="Categorias" id="filtros"></div>
+      <div class="filtros-caixa">
+        <button type="button" class="filtros-seta esq" id="filtros-esq" aria-label="Ver temas anteriores" hidden><span>‹</span></button>
+        <div class="filtros" role="group" aria-label="Categorias" id="filtros"></div>
+        <button type="button" class="filtros-seta dir" id="filtros-dir" aria-label="Ver mais temas" hidden><span>›</span></button>
+      </div>
       <div id="vitrine"></div>
     </div>
   </section>
@@ -971,10 +982,28 @@ filtros.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const f = b.dataset.f;
   filtros.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   vitrine.querySelectorAll(".grupo").forEach(s => { s.hidden = f && s.dataset.grupo !== f; });
   const topo = document.getElementById("loja").getBoundingClientRect().top + scrollY - 70;
   if (scrollY > topo) scrollTo({ top: topo, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
+
+// setas da barra de temas: aparecem quando há temas escondidos de um lado
+const fEsq = document.getElementById("filtros-esq"), fDir = document.getElementById("filtros-dir");
+function setasFiltros() {
+  const max = filtros.scrollWidth - filtros.clientWidth;
+  fEsq.hidden = filtros.scrollLeft <= 4;
+  fDir.hidden = filtros.scrollLeft >= max - 4;
+}
+fEsq.addEventListener("click", () => filtros.scrollBy({ left: -filtros.clientWidth * 0.7 }));
+fDir.addEventListener("click", () => filtros.scrollBy({ left: filtros.clientWidth * 0.7 }));
+filtros.addEventListener("scroll", setasFiltros, { passive: true });
+addEventListener("resize", setasFiltros);
+filtros.addEventListener("wheel", e => {   // rodinha do mouse em cima da barra rola para o lado
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && filtros.scrollWidth > filtros.clientWidth) { filtros.scrollLeft += e.deltaY; e.preventDefault(); }
+}, { passive: false });
+setasFiltros();
+document.fonts && document.fonts.ready.then(setasFiltros);
 
 // ---------- ficha (janela com opções) ----------
 const dlg = document.getElementById("ficha");
