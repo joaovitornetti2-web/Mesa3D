@@ -56,18 +56,79 @@
     "cores": [
       "preto",
       "branco",
-      "vermelho"
+      "vermelho",
+      "bege skin 1",
+      "bege skin 2",
+      "verde militar",
+      "azul royal",
+      "marrom",
+      "branco dental",
+      "cinza"
     ],
-    "slots_ams_lite_livres": 1,
     "uso_sugerido": {
       "preto": "chão de masmorra, pedra, bases, peças estruturais",
       "branco": "peças para pintar depois (pega bem tinta), neve, mármore, ossos",
-      "vermelho": "destaques: lava, sangue, marcadores de condição, peças de time"
+      "vermelho": "destaques: lava, sangue, marcadores de condição, peças de time",
+      "bege skin 1": "pele de miniaturas e bustos, pergaminho, areia",
+      "bege skin 2": "pele (tom alternativo), madeira clara, trigo, deserto",
+      "verde militar": "grama/floresta escura, pântano, orcs e goblins, musgo",
+      "azul royal": "água, rios, magia, marcadores de time",
+      "marrom": "madeira (portas, baús, pontes), terra, barris",
+      "branco dental": "ossos, dentes, mármore envelhecido, peças para pintar",
+      "cinza": "pedra, paredes de castelo, masmorra, metal"
     },
     "nota_multicor": "Cada troca de cor gasta filamento de purga; prefira cor por camada (ex.: base preta + topo vermelho) ou peças separadas por cor em vez de detalhes pequenos coloridos.",
-    "custo_por_carretel_reais": 149,
+    "custo_por_carretel_reais": 94.11,
     "peso_carretel_g": 1000,
-    "custo_por_grama_reais": 0.149,
-    "nota_custo": "Carretel de 1 kg assumido (padrão Bambu). Confirmar."
+    "custo_por_grama_reais": 0.094,
+    "nota_custo": "Baseado no 3D Brothers (R$ 94,11/kg). Carretéis antigos eram R$ 149/kg (assumido).",
+    "estoque_3d_brothers": {
+      "produto": "3D Brothers PLA Premium, 1,75 mm, 1 kg, com carretel",
+      "preco_por_carretel_reais": 94.11,
+      "carreteis": [
+        {
+          "cor": "bege skin 1",
+          "sku": "3DB-PLA-BEGESKIN1-1KG",
+          "qtd": 1
+        },
+        {
+          "cor": "bege skin 2",
+          "sku": "3DB-PLA-BEGESKIN2-1KG",
+          "qtd": 1
+        },
+        {
+          "cor": "verde militar",
+          "sku": "3DB-PLA-VERDEMILITAR-1KG",
+          "qtd": 2
+        },
+        {
+          "cor": "azul royal",
+          "sku": "3DB-PLA-AZULROYAL-1KG",
+          "qtd": 1
+        },
+        {
+          "cor": "preto",
+          "sku": "3DB-PLA-PRETO-1KG",
+          "qtd": 2
+        },
+        {
+          "cor": "marrom",
+          "sku": "3DB-PLA-MARROM-1KG",
+          "qtd": 1
+        },
+        {
+          "cor": "branco dental",
+          "sku": "3DB-PLA-BRANCODENTAL-1KG",
+          "qtd": 2
+        },
+        {
+          "cor": "cinza",
+          "sku": "3DB-PLA-CINZA-1KG",
+          "qtd": 1
+        }
+      ],
+      "nota": "Total 11 carretéis. Preto/branco/vermelho anteriores continuam na lista; carretéis não são Bambu, então usar perfil Generic PLA no Bambu Studio e conferir se o AMS lite lê bem o carretel."
+    },
+    "nota_ams": "AMS lite tem 4 slots: escolher no máximo 4 cores por impressão."
   }
 }
