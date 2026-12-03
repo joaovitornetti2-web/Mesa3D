@@ -151,3 +151,28 @@ with zipfile.ZipFile(a.saida + "_4cores.3mf", "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("Metadata/model_settings.config", cfg)
     z.writestr("Metadata/project_settings.config", json.dumps(proj, indent=1))
 print("ok:", a.saida + "_4cores.3mf")
+
+# --- prévia: frente, lado e costas, pontos coloridos pela cor escolhida ---
+try:
+    from PIL import Image
+    pal = np.array([c[2] for c in CORES], np.uint8)
+    pts, fi = trimesh.sample.sample_surface_even(g, 1_500_000)
+    luz = np.clip(0.55 + 0.45 * g.face_normals[fi] @ np.array([0.3, -0.6, 0.75]) / 1.0, 0.35, 1.0)
+    col = (pal[C[fi]] * luz[:, None]).astype(np.uint8)
+    S = 700; quadros = []
+    for ang in (0, np.pi / 2, np.pi):
+        R_ = trimesh.transformations.rotation_matrix(ang, [0, 0, 1])[:3, :3]
+        p = pts @ R_.T
+        esc = (S - 40) / g.extents[2]
+        u = (p[:, 0] * esc + S / 2).astype(int); v = (S - 20 - p[:, 2] * esc).astype(int)
+        prof = -p[:, 1]
+        im = np.full((S, S, 3), 255, np.uint8); zb = np.full((S, S), -np.inf)
+        ordem = np.argsort(prof)
+        u, v, prof, cc = u[ordem], v[ordem], prof[ordem], col[ordem]
+        okk = (u >= 0) & (u < S) & (v >= 0) & (v < S)
+        im[v[okk], u[okk]] = cc[okk]
+        quadros.append(im)
+    Image.fromarray(np.hstack(quadros)).save(a.saida + "_preview.png")
+    print("prévia:", a.saida + "_preview.png")
+except Exception as e:
+    print("prévia falhou:", e)
