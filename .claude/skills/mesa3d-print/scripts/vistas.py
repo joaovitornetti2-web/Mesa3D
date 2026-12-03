@@ -186,19 +186,19 @@ def corte(malha, pecas, eixo, pos_mm, centro, mm_px, T, fundo_vista):
         v2 = np.column_stack([sx * (secao.vertices[:, ex] - centro[ex]),
                               sy * (secao.vertices[:, ey] - centro[ey])])
         plano = trimesh.path.Path2D(entities=[e.copy() for e in secao.entities], vertices=v2)
-        try:
-            polys += list(plano.polygons_full)
-        except ValueError:
-            # seção muito recortada (logo, texto): monta par-ímpar com os laços fechados
-            from shapely.geometry import Polygon
-            from shapely.ops import unary_union
-            acc = None
-            for laco in plano.discrete:
-                if len(laco) >= 3:
-                    pg = Polygon(laco).buffer(0)
+        # par-ímpar com todos os laços fechados (furos ficam vazios). O polygons_full do trimesh
+        # perdia laços em silêncio em malhas complexas (amazona: 1 de 4 regiões) – não use.
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        acc = None
+        for laco in plano.discrete:
+            if len(laco) >= 3:
+                pg = Polygon(laco).buffer(0)
+                if pg.area > 0:
                     acc = pg if acc is None else acc.symmetric_difference(pg)
-            if acc is not None:
-                polys += [g for g in getattr(unary_union(acc), "geoms", [acc]) if g.area > 0]
+        if acc is not None:
+            acc = unary_union(acc)
+            polys += [g for g in getattr(acc, "geoms", [acc]) if g.area > 0]
     area = 0.0
     if polys:
         def px(coords):

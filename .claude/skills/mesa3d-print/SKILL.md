@@ -18,6 +18,7 @@ O objetivo é entregar um arquivo que o usuário abre no Bambu Studio e imprime 
   - `--bonito` – render Cycles para mostrar ao usuário; o padrão é melhor para conferir forma.
   - `--vista frente --tam 1100` – só uma vista, grande: use para mostrar logo/texto/detalhe fino (na folha de 6 vistas um traço de 0.5 mm vira 1–2 px e some).
   - `--cores preto,creme,verde` – cor de cada peça na ordem (alfabética por nome no 3mf; o script lista a ordem).
+- `scripts/pintura_3mf.py projeto.3mf` – 3MF do Bambu Studio **pintado** (AMS): relatório de cores, trocas por camada e purga estimada pela matriz do próprio projeto; `--limpar 3` recolore ilhas < 3 mm², `--suporte`, `--purga-no-preenchimento`, `-o novo.3mf`; `--separar pasta/` gera prévia por cor para o `vistas.py --cores`. Rode sempre que receber um 3MF multicor pronto: figura pintada por IA costuma ter >1000 trocas e suporte desligado.
 - `scripts/setup_ambiente.sh` – instala OpenSCAD, Blender, Xvfb e libs Python (idempotente). Se `openscad`/`blender` faltarem, rode antes de tudo.
 - `scripts/check_mesh.py arquivo.stl` – malha fechada, normais, cabe na mesa (inclusive na diagonal), volume/peso, paredes finas. Código 1 = não imprimir.
 - `models/calibracao/` (na raiz do repo) – gauge de tolerância e tile 2×2 de teste.
