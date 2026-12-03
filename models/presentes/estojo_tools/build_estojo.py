@@ -212,30 +212,37 @@ for metade, face, t, s, d, zc, cmax in FORMULAS:
     relevo[metade] = M if relevo[metade] is None else relevo[metade] + M
 
 # ---------------- monta e grava ----------------
-novos = {}
+# As fórmulas viram peças separadas (filamento 4 = preto). O corpo fica rosa.
+COR_FORMULAS = 4
+novos, textos = {}, {}
 for oid, metade in ((5, "R"), (4, "L")):
     v, t = le_obj(oid); T = translacao(oid)
     corpo = to_mf(trimesh.Trimesh(v + T, t))
-    if metade == "R":
-        add = presilha + interno_R + relevo["R"]
-    else:
-        add = ressalto + interno_L + relevo["L"]
+    add = (presilha + interno_R) if metade == "R" else (ressalto + interno_L)
     res = corpo + add
     ncomp = len(res.decompose())
     assert ncomp == 1, (metade, 'partes soltas', ncomp)
     tm = to_tm(res)
     assert tm.is_watertight, metade
-    print(metade, "faces", len(tm.faces), "volume +%.1f cm3" % ((tm.volume - corpo.volume()) / 1000))
+    txt = relevo[metade] - res              # só o que fica para fora da parede, encostado nela
+    tt = to_tm(txt)
+    assert tt.is_watertight and txt.volume() > 0, metade
+    print(metade, "faces", len(tm.faces), "volume +%.1f cm3" % ((tm.volume - corpo.volume()) / 1000),
+          "| fórmulas %.2f cm3" % (txt.volume() / 1000))
     tm.export(os.path.join(os.path.dirname(SAIDA), f"debug_corpo_{metade}.stl"))
-    tm.vertices -= T
-    novos[oid] = tm
+    tt.export(os.path.join(os.path.dirname(SAIDA), f"debug_formulas_{metade}.stl"))
+    tm.vertices -= T; tt.vertices -= T
+    novos[oid] = tm; textos[oid] = tt
+
+def malha_xml(tm):
+    vs = ''.join(f'<vertex x="{x:.6g}" y="{y:.6g}" z="{zz:.6g}"/>\n' for x, y, zz in tm.vertices)
+    ts = ''.join(f'<triangle v1="{i}" v2="{j}" v3="{k}"/>\n' for i, j, k in tm.faces)
+    return f'<mesh>\n<vertices>\n{vs}</vertices>\n<triangles>\n{ts}</triangles>\n</mesh>'
 
 def troca(xml, oid, tm):
     a = xml.index(f'<object id="{oid}"'); b = xml.index('</object>', a); blk = xml[a:b]
     ma = blk.index('<mesh>'); mb = blk.index('</mesh>') + len('</mesh>')
-    vs = ''.join(f'<vertex x="{x:.6g}" y="{y:.6g}" z="{zz:.6g}"/>\n' for x, y, zz in tm.vertices)
-    ts = ''.join(f'<triangle v1="{i}" v2="{j}" v3="{k}"/>\n' for i, j, k in tm.faces)
-    return xml[:a] + blk[:ma] + f'<mesh>\n<vertices>\n{vs}</vertices>\n<triangles>\n{ts}</triangles>\n</mesh>' + blk[mb:] + xml[b:]
+    return xml[:a] + blk[:ma] + malha_xml(tm) + blk[mb:] + xml[b:]
 
 for oid, tm in novos.items():
     OBJ = troca(OBJ, oid, tm)
@@ -244,10 +251,30 @@ for oid, nome in ((4, "Body Left"), (5, "Body Right")):
     cfg = re.sub(rf'(<part id="{oid}" subtype="normal_part">\s*<metadata key="name" value="{nome}"/>(?:.|\n)*?<mesh_stat face_count=")\d+',
                  lambda m: m.group(1) + str(len(novos[oid].faces)), cfg)
 
+# novas peças: mesma posição/referencial do corpo correspondente
+NOVAS = {4: (31, "Formulas Left"), 5: (30, "Formulas Right")}
+for oid_corpo, (oid, nome) in NOVAS.items():
+    tt = textos[oid_corpo]
+    uuid = f"001d{oid:04x}-81cb-4c03-9d28-80fed5dfa1dc"
+    OBJ = OBJ.replace(" </resources>", f'  <object id="{oid}" p:UUID="{uuid}" type="model">\n{malha_xml(tt)}\n  </object>\n </resources>', 1)
+    m = re.search(rf'<component p:path="/3D/Objects/object_29.model" objectid="{oid_corpo}" [^>]*/>', MOD)
+    comp = m.group(0).replace(f'objectid="{oid_corpo}"', f'objectid="{oid}"')
+    comp = re.sub(r'p:UUID="[^"]+"', f'p:UUID="001d{oid:04x}-b206-40ff-9872-83e8017abed1"', comp)
+    MOD = MOD.replace(m.group(0), m.group(0) + "\n    " + comp)
+    blk = re.search(rf'    <part id="{oid_corpo}" subtype="normal_part">(?:.|\n)*?</part>\n', cfg).group(0)
+    novo = blk.replace(f'<part id="{oid_corpo}"', f'<part id="{oid}"')
+    novo = re.sub(r'(<metadata key="name" value=")[^"]+', rf'\g<1>{nome}', novo)
+    novo = re.sub(r'(<metadata key="extruder" value=")\d+', rf'\g<1>{COR_FORMULAS}', novo)
+    novo = re.sub(r'(<mesh_stat face_count=")\d+', rf'\g<1>{len(tt.faces)}', novo)
+    novo = re.sub(r'(<metadata key="source_volume_id" value=")\d+', r'\g<1>0', novo)
+    cfg = cfg.replace(blk, blk + novo)
+
 with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as zo:
     for item in z.infolist():
         if item.filename == "3D/Objects/object_29.model":
             zo.writestr(item.filename, OBJ)
+        elif item.filename == "3D/3dmodel.model":
+            zo.writestr(item.filename, MOD)
         elif item.filename == "Metadata/model_settings.config":
             zo.writestr(item.filename, cfg)
         else:
