@@ -1,8 +1,11 @@
 PROMPT (Tripo – texto ou junto com a imagem):
 
-Tabletop RPG miniature, 32mm heroic scale, unpainted grey plastic sculpt, single solid piece on a round flat 25mm-style base. A young woman with shoulder-length, very curly voluminous hair riding a sturdy horse standing on all four hooves. She raises in her right hand, like a heroic sword, an oversized home pregnancy test stick: long thick rectangular plastic body, wide grip, small result window with two raised lines (positive). Triumphant confident expression, simple leather riding outfit, boots in stirrups. Chunky sturdy proportions, thick parts, no thin or floating elements, horse tail touching the base, blocky thick pregnancy test. Highly detailed sculpt.
+Collectible tabletop statue, about 9 cm tall, unpainted grey plastic sculpt, single solid piece on a round flat base. A young woman with shoulder-length, very curly voluminous hair riding a sturdy horse standing on all four hooves. She raises in her right hand, like a heroic sword, an oversized home pregnancy test stick: long thick rectangular plastic body, wide grip, small result window with two raised lines (positive). Triumphant confident expression, simple leather riding outfit, boots in stirrups. Chunky sturdy proportions, thick parts, no thin or floating elements, horse tail touching the base, blocky thick pregnancy test. Highly detailed sculpt.
 
 NEGATIVE (se o Tripo tiver campo):
 thin parts, floating parts, thin legs, cape, spear, real sword, text, color, painted, multiple characters
+
+ALTURA FINAL: 90 mm (da base ao topo do teste levantado). Base ~55 mm de diâmetro.
+No Tripo o tamanho não importa: a escala para 90 mm é feita na preparação do STL.
 
 Obs.: a cor ruiva não vira geometria; imprima o cabelo em vermelho (AMS) ou pinte.
