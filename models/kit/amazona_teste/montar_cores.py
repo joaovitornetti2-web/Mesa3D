@@ -35,54 +35,59 @@ def lab(rgb):
     return np.c_[116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])]
 
 
-cena = trimesh.load(a.glb)
-m = cena.dump(concatenate=True) if isinstance(cena, trimesh.Scene) else cena
-
-# cor por triângulo: média de 4 amostras de UV (centro + perto de cada vértice)
-vis = m.visual
-if hasattr(vis, "uv") and vis.uv is not None and getattr(vis.material, "baseColorTexture", None) is not None:
-    tex = np.asarray(vis.material.baseColorTexture.convert("RGB"))
-    h, w = tex.shape[:2]
-    uvf = vis.uv[m.faces]                                  # (F,3,2)
-    pts = [uvf.mean(1)] + [uvf.mean(1) * 0.5 + uvf[:, i] * 0.5 for i in range(3)]
-    amostras = []
-    for uv in pts:
-        x = np.clip((uv[:, 0] % 1) * (w - 1), 0, w - 1).astype(int)
-        y = np.clip((1 - uv[:, 1] % 1) * (h - 1), 0, h - 1).astype(int)
-        amostras.append(tex[y, x].astype(float))
-    rgb = np.mean(amostras, 0)
+if a.glb.endswith(".npz"):   # cores já decididas (ex.: depois do regras_amazona.py)
+    _d = np.load(a.glb); g = trimesh.Trimesh(_d["V"], _d["F"], process=False); C = _d["C"]
 else:
-    rgb = m.visual.to_color().face_colors[:, :3].astype(float)
+    cena = trimesh.load(a.glb)
+    m = cena.to_geometry() if isinstance(cena, trimesh.Scene) else cena
 
-paleta = lab([c[2] for c in CORES])
-d = np.linalg.norm(lab(rgb)[:, None, :] - paleta[None], axis=2)
-C = d.argmin(1)
+    # cor por triângulo: média de 4 amostras de UV (centro + perto de cada vértice)
+    vis = m.visual
+    if hasattr(vis, "uv") and vis.uv is not None and getattr(vis.material, "baseColorTexture", None) is not None:
+        tex = np.asarray(vis.material.baseColorTexture.convert("RGB"))
+        h, w = tex.shape[:2]
+        uvf = vis.uv[m.faces]                                  # (F,3,2)
+        pts = [uvf.mean(1)] + [uvf.mean(1) * 0.5 + uvf[:, i] * 0.5 for i in range(3)]
+        amostras = []
+        for uv in pts:
+            x = np.clip((uv[:, 0] % 1) * (w - 1), 0, w - 1).astype(int)
+            y = np.clip((1 - uv[:, 1] % 1) * (h - 1), 0, h - 1).astype(int)
+            amostras.append(tex[y, x].astype(float))
+        rgb = np.mean(amostras, 0)
+    else:
+        vc = m.visual if isinstance(m.visual, trimesh.visual.ColorVisuals) else m.visual.to_color()
+        rgb = vc.face_colors[:, :3].astype(float)
 
-# suavização por maioria dos vizinhos (tira pontinhos soltos que dão troca de cor à toa)
-viz = m.face_adjacency
-for _ in range(a.suavizar):
-    votos = np.zeros((len(C), 4))
-    np.add.at(votos, (viz[:, 0], C[viz[:, 1]]), 1)
-    np.add.at(votos, (viz[:, 1], C[viz[:, 0]]), 1)
-    votos[np.arange(len(C)), C] += 1.5
-    C = votos.argmax(1)
+    paleta = lab([c[2] for c in CORES])
+    d = np.linalg.norm(lab(rgb)[:, None, :] - paleta[None], axis=2)
+    C = d.argmin(1)
 
-# geometria: em pé (Y para cima no GLB -> Z), fundo plano, centro na mesa, escala
-g = trimesh.Trimesh(m.vertices.copy(), m.faces.copy(), process=False)
-g.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-g.apply_translation(-g.bounds[0])
-g.apply_scale(a.altura / g.extents[2])
-V = g.vertices
-cx, cy = (V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2
-V[:, 0] -= cx; V[:, 1] -= cy
-V[:, 2] = np.maximum(V[:, 2] - 0.4, 0)                 # corta 0,4 mm do fundo -> base bem plana na mesa
-g = trimesh.Trimesh(V, g.faces, process=False)
+    # suavização por maioria dos vizinhos (tira pontinhos soltos que dão troca de cor à toa)
+    viz = m.face_adjacency
+    for _ in range(a.suavizar):
+        votos = np.zeros((len(C), 4))
+        np.add.at(votos, (viz[:, 0], C[viz[:, 1]]), 1)
+        np.add.at(votos, (viz[:, 1], C[viz[:, 0]]), 1)
+        votos[np.arange(len(C)), C] += 1.5
+        C = votos.argmax(1)
+
+    # geometria: em pé (Y para cima no GLB -> Z), fundo plano, centro na mesa, escala
+    g = trimesh.Trimesh(m.vertices.copy(), m.faces.copy(), process=False)
+    g.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    g.apply_translation(-g.bounds[0])
+    g.apply_scale(a.altura / g.extents[2])
+    V = g.vertices
+    cx, cy = (V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2
+    V[:, 0] -= cx; V[:, 1] -= cy
+    V[:, 2] = np.maximum(V[:, 2] - 0.4, 0)                 # corta 0,4 mm do fundo -> base bem plana na mesa
+    g = trimesh.Trimesh(V, g.faces, process=False)
 
 cont = np.bincount(C, minlength=4)
 print("tamanho (mm):", np.round(g.extents, 1), "| triângulos:", len(g.faces),
       "| fechada:", g.is_watertight, "| volume cm³:", round(abs(g.volume) / 1000, 1))
 print("cores:", ", ".join(f"{CORES[i][0]} {100 * cont[i] / len(C):.0f}%" for i in range(4)))
-np.savez_compressed(a.saida + "_cores.npz", V=g.vertices, F=g.faces, C=C)
+if not a.glb.endswith(".npz"):
+    np.savez_compressed(a.saida + "_cores.npz", V=g.vertices, F=g.faces, C=C)
 g.export(a.saida + "_1cor.stl")
 
 # --- 3MF pintado ---
