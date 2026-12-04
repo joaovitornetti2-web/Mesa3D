@@ -9,7 +9,9 @@
   :root { --papel: #f4ecdf; --papel-2: #ebe0cf; --tinta: #21172e; --tinta-2: #5b4e6b; --roxo: #1f1633; --amarelo: #ffcf3f; --creme: #fff6e8; --linha: #d9cbb5; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { width: 210mm; height: 297mm; background: var(--papel); color: var(--tinta); font: 400 10.5pt/1.45 "Nunito", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; flex-direction: column; }
+  body { background: var(--papel); color: var(--tinta); font: 400 10.5pt/1.45 "Nunito", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pagina { width: 210mm; height: 297mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+  .pagina:last-child { break-after: auto; }
   h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; margin: 0; line-height: 1.1; }
 
   .topo { background: var(--roxo); color: var(--creme); padding: 13mm 16mm 11mm; display: flex; justify-content: space-between; align-items: center; }
@@ -60,6 +62,25 @@
   .passo b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 10.5pt; color: var(--tinta); margin-bottom: .5mm; }
   .passo em { font-style: normal; color: #c0141c; font-weight: 800; margin-right: 1mm; }
 
+  .faixa { background: var(--roxo); color: var(--creme); padding: 7mm 16mm; display: flex; justify-content: space-between; align-items: center; }
+  .faixa .marca svg { width: 10mm; height: 10mm; }
+  .faixa .marca h1 { font-size: 14pt; }
+  .faixa .pag { font-size: 9pt; color: var(--amarelo); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .mesa { margin-top: 5mm; border-radius: 4mm; overflow: hidden; border: 1px solid var(--linha); background: #e9e9e9; }
+  .mesa img { display: block; width: 100%; height: 92mm; object-fit: cover; object-position: center 60%; }
+  .legenda { font-size: 8.8pt; color: var(--tinta-2); margin-top: 1.8mm; }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 5mm; }
+  .num { background: var(--creme); border: 1px solid var(--linha); border-radius: 3mm; padding: 3mm 3.5mm; }
+  .num b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15pt; line-height: 1.1; }
+  .num span { font-size: 8.5pt; color: var(--tinta-2); }
+  table.fil td, table.fil th { padding-top: 2.4mm; padding-bottom: 2.4mm; font-size: 9.5pt; }
+  table.fil th { padding-top: 0; }
+  table.fil td.n, table.fil th.n { text-align: right; white-space: nowrap; padding-left: 4mm; }
+  table.fil tr.tot td { font-weight: 800; border-bottom: 2px solid var(--tinta); }
+  table.fil .cor { display: inline-flex; align-items: center; gap: 2mm; font-weight: 700; }
+  table.fil .cor i { width: 3.6mm; height: 3.6mm; border-radius: 50%; border: 1px solid var(--tinta); display: inline-block; }
+  .nota { margin-top: 4mm; font-size: 9pt; color: var(--tinta-2); background: var(--papel-2); border-radius: 3mm; padding: 3mm 4mm; }
+  .nota b { color: var(--tinta); }
   footer { margin-top: auto; padding: 6mm 16mm 9mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5pt; color: var(--tinta-2); }
   footer .lema { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13pt; color: var(--tinta); }
   footer .lema span { background: var(--amarelo); padding: 0 1.5mm; }
@@ -67,6 +88,7 @@
 </head>
 <body>
 
+<section class="pagina">
 <header class="topo">
   <div class="marca">
     <svg viewBox="0 0 64 64" aria-hidden="true"><clipPath id="h"><path d="M32 4 56 18v28L32 60 8 46V18Z"/></clipPath><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="#fff6e8"/><g clip-path="url(#h)" fill="#ffcf3f"><rect y="10" width="64" height="4"/><rect y="21" width="64" height="4"/><rect y="32" width="64" height="4"/><rect y="43" width="64" height="4"/><rect y="54" width="64" height="4"/></g><path d="M32 17 45 41H19Z" fill="#1f1633"/></svg>
@@ -99,7 +121,7 @@
     <div class="cartao">
       <div class="rotulo">Peça / projeto</div>
       <div class="grande">Boneco Fator</div>
-      <div class="peq">Impressão 3D em PLA, cores do próprio filamento</div>
+      <div class="peq">Mesa “Fatorzinho” · PLA em 4 cores, sem pintura</div>
     </div>
   </div>
 
@@ -107,11 +129,11 @@
     <thead><tr><th>Incluso neste orçamento</th><th class="qtd">Quantidade</th></tr></thead>
     <tbody>
       <tr>
-        <td><div class="item">Filamento PLA</div><div class="det">Material da peça, já contando a purga das trocas de cor.</div></td>
+        <td><div class="item">Filamento PLA</div><div class="det">327,45 g medidos no fatiador: peças, suportes e a purga das 401 trocas de cor (detalhes na página 2).</div></td>
         <td class="qtd">330 g</td>
       </tr>
       <tr>
-        <td><div class="item">Impressão</div><div class="det">Tempo de máquina na Bambu Lab A1 Combo, com troca automática de até 4 cores na mesma peça.</div></td>
+        <td><div class="item">Impressão</div><div class="det">33 h 15 min de máquina na Bambu Lab A1 Combo, com troca automática entre as 4 cores, mais preparo e conferência.</div></td>
         <td class="qtd">34 h</td>
       </tr>
       <tr>
@@ -166,8 +188,54 @@
 
 <footer>
   <div class="lema">Do arquivo <span>à sua mesa.</span></div>
-  <div>Ateliê do Mestre · Orçamento Boneco Fator · 04/12/2026</div>
+  <div>Ateliê do Mestre · Orçamento Boneco Fator · 04/12/2026 · página 1 de 2</div>
 </footer>
+</section>
+
+<section class="pagina">
+<header class="faixa">
+  <div class="marca">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><clipPath id="h2"><path d="M32 4 56 18v28L32 60 8 46V18Z"/></clipPath><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="#fff6e8"/><g clip-path="url(#h2)" fill="#ffcf3f"><rect y="10" width="64" height="4"/><rect y="21" width="64" height="4"/><rect y="32" width="64" height="4"/><rect y="43" width="64" height="4"/><rect y="54" width="64" height="4"/></g><path d="M32 17 45 41H19Z" fill="#1f1633"/></svg>
+    <h1>Ateliê do Mestre</h1>
+  </div>
+  <div class="pag">Detalhes da impressão</div>
+</header>
+
+<main>
+  <div class="titulo">
+    <h2><span>Mesa “Fatorzinho”</span></h2>
+    <div class="data">Boneco Fator<br><b>Bambu Lab A1 Combo</b></div>
+  </div>
+
+  <div class="mesa"><img src="fatorzinho_mesa.jpg" alt="Mesa da impressora com as peças do Fatorzinho fatiadas: cabeças, corpos, braços, pernas e a torre de purga"></div>
+  <div class="legenda">Prévia do fatiador: as peças dos bonecos lado a lado na mesa da impressora, em uma única impressão. No canto, a torre de purga.</div>
+
+  <div class="numeros">
+    <div class="num"><b>327,45 g</b><span>de filamento no total</span></div>
+    <div class="num"><b>33 h 15 min</b><span>de impressão contínua</span></div>
+    <div class="num"><b>4 cores</b><span>direto do filamento</span></div>
+    <div class="num"><b>401</b><span>trocas de cor automáticas</span></div>
+  </div>
+
+  <table class="fil" style="margin-top:6mm">
+    <thead><tr><th>Filamento</th><th class="n">Peças</th><th class="n">Suporte</th><th class="n">Purga</th><th class="n">Torre</th><th class="n">Total</th></tr></thead>
+    <tbody>
+      <tr><td><span class="cor"><i style="background:#ece9e2"></i>Branco</span></td><td class="n">31,44 g</td><td class="n">8,43 g</td><td class="n">33,91 g</td><td class="n">7,18 g</td><td class="n">80,96 g</td></tr>
+      <tr><td><span class="cor"><i style="background:#1f2f5c"></i>Azul-marinho</span></td><td class="n">28,85 g</td><td class="n">0,00 g</td><td class="n">36,01 g</td><td class="n">7,12 g</td><td class="n">71,97 g</td></tr>
+      <tr><td><span class="cor"><i style="background:#e8b98e"></i>Bege (pele)</span></td><td class="n">48,13 g</td><td class="n">1,92 g</td><td class="n">23,82 g</td><td class="n">6,72 g</td><td class="n">80,59 g</td></tr>
+      <tr><td><span class="cor"><i style="background:#4a2a1c"></i>Marrom</span></td><td class="n">64,95 g</td><td class="n">0,00 g</td><td class="n">23,89 g</td><td class="n">5,08 g</td><td class="n">93,92 g</td></tr>
+      <tr class="tot"><td>Total</td><td class="n">173,37 g</td><td class="n">10,34 g</td><td class="n">117,63 g</td><td class="n">26,10 g</td><td class="n">327,45 g</td></tr>
+    </tbody>
+  </table>
+
+  <div class="nota"><b>Por que a purga pesa tanto?</b> A cada troca de cor, a impressora descarta um pouco de filamento para a cor nova sair limpa, sem manchar. Com 4 cores e 401 trocas, a purga e a torre somam 143,73 g (44% do material). Esse filamento é consumido na impressão e entra no custo.</div>
+</main>
+
+<footer>
+  <div class="lema">Do arquivo <span>à sua mesa.</span></div>
+  <div>Ateliê do Mestre · Orçamento Boneco Fator · 04/12/2026 · página 2 de 2</div>
+</footer>
+</section>
 
 </body>
 </html>
