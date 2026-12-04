@@ -67,7 +67,7 @@
   .faixa .marca h1 { font-size: 14pt; }
   .faixa .pag { font-size: 9pt; color: var(--amarelo); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
   .mesa { margin-top: 5mm; border-radius: 4mm; overflow: hidden; border: 1px solid var(--linha); background: #e9e9e9; }
-  .mesa img { display: block; width: 100%; height: 92mm; object-fit: cover; object-position: center 60%; }
+  .mesa img { display: block; width: 100%; height: 128mm; object-fit: cover; object-position: center 60%; }
   .legenda { font-size: 8.8pt; color: var(--tinta-2); margin-top: 1.8mm; }
   .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 5mm; }
   .num { background: var(--creme); border: 1px solid var(--linha); border-radius: 3mm; padding: 3mm 3.5mm; }
@@ -79,6 +79,10 @@
   table.fil tr.tot td { font-weight: 800; border-bottom: 2px solid var(--tinta); }
   table.fil .cor { display: inline-flex; align-items: center; gap: 2mm; font-weight: 700; }
   table.fil .cor i { width: 3.6mm; height: 3.6mm; border-radius: 50%; border: 1px solid var(--tinta); display: inline-block; }
+  .cores-usadas { margin-top: 6mm; background: var(--creme); border: 1px solid var(--linha); border-radius: 4mm; padding: 4.5mm 5mm; }
+  .cores-usadas .lista { display: flex; gap: 8mm; flex-wrap: wrap; margin-top: 1mm; }
+  .cores-usadas span { display: inline-flex; align-items: center; gap: 2.2mm; font-weight: 700; font-size: 11pt; }
+  .cores-usadas i { width: 6mm; height: 6mm; border-radius: 50%; border: 1px solid var(--tinta); display: inline-block; }
   .nota { margin-top: 4mm; font-size: 9pt; color: var(--tinta-2); background: var(--papel-2); border-radius: 3mm; padding: 3mm 4mm; }
   .nota b { color: var(--tinta); }
   footer { margin-top: auto; padding: 6mm 16mm 9mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5pt; color: var(--tinta-2); }
@@ -107,8 +111,7 @@
   <div class="titulo">
     <h2><span>Orçamento</span></h2>
     <div class="data">
-      Data <b>04/12/2026</b><br>
-      Validade <b>15 dias</b>
+      Data <b>04/12/2026</b>
     </div>
   </div>
 
@@ -214,16 +217,15 @@
     <div class="num"><b>401</b><span>trocas de cor automáticas</span></div>
   </div>
 
-  <table class="fil" style="margin-top:6mm">
-    <thead><tr><th>Filamento</th><th class="n">Peças</th><th class="n">Suporte</th><th class="n">Purga</th><th class="n">Torre</th><th class="n">Total</th></tr></thead>
-    <tbody>
-      <tr><td><span class="cor"><i style="background:#ece9e2"></i>Branco</span></td><td class="n">31,44 g</td><td class="n">8,43 g</td><td class="n">33,91 g</td><td class="n">7,18 g</td><td class="n">80,96 g</td></tr>
-      <tr><td><span class="cor"><i style="background:#1f2f5c"></i>Azul-marinho</span></td><td class="n">28,85 g</td><td class="n">0,00 g</td><td class="n">36,01 g</td><td class="n">7,12 g</td><td class="n">71,97 g</td></tr>
-      <tr><td><span class="cor"><i style="background:#e8b98e"></i>Bege (pele)</span></td><td class="n">48,13 g</td><td class="n">1,92 g</td><td class="n">23,82 g</td><td class="n">6,72 g</td><td class="n">80,59 g</td></tr>
-      <tr><td><span class="cor"><i style="background:#4a2a1c"></i>Marrom</span></td><td class="n">64,95 g</td><td class="n">0,00 g</td><td class="n">23,89 g</td><td class="n">5,08 g</td><td class="n">93,92 g</td></tr>
-      <tr class="tot"><td>Total</td><td class="n">173,37 g</td><td class="n">10,34 g</td><td class="n">117,63 g</td><td class="n">26,10 g</td><td class="n">327,45 g</td></tr>
-    </tbody>
-  </table>
+  <div class="cores-usadas">
+    <div class="rotulo">Cores usadas nesta impressão</div>
+    <div class="lista">
+      <span><i style="background:#ece9e2"></i>Branco</span>
+      <span><i style="background:#1f2f5c"></i>Azul-marinho</span>
+      <span><i style="background:#e8b98e"></i>Bege (pele)</span>
+      <span><i style="background:#4a2a1c"></i>Marrom</span>
+    </div>
+  </div>
 
   <div class="nota"><b>Por que a purga pesa tanto?</b> A cada troca de cor, a impressora descarta um pouco de filamento para a cor nova sair limpa, sem manchar. Com 4 cores e 401 trocas, a purga e a torre somam 143,73 g (44% do material). Esse filamento é consumido na impressão e entra no custo.</div>
 </main>
