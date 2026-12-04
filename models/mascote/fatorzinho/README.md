@@ -28,6 +28,11 @@ Impressão (100 mm de altura, ~57 g): PLA, camada 0.12 mm, 15% de preenchimento,
 **Precisa de suporte em árvore (só da mesa)** na cabeça (queixo e orelhas), nos braços e nas mãos: são formas
 arredondadas da foto. Tronco e pernas imprimem sem suporte. As bolas sempre ficam para cima.
 
+**Versão de 5 cm** (`foto/saida_5cm/`, ~7 g): mão colada no braço (a bola do pulso ficaria com 3 mm e parede de 0,5 mm),
+cabeça, ombros e quadril continuam girando. Juntas mais justas (`--interf 0.2 --fenda 0.5`). O logo FATOR fica com letras de ~2 mm.
+Gerar: `cd foto && python3 foto_para_pecas.py --altura 50 --voxel 0.15 --interf 0.2 --fenda 0.5 --vao 0.6 --sem-pulso --d-quadril 8 --saida saida_5cm`
+e `python3 ../montar_3mf.py foto/saida_5cm`.
+
 Regerar: `cd foto && python3 foto_para_pecas.py [--altura 120] [--interf 0.25]` e depois
 `python3 ../montar_3mf.py foto/saida`. As malhas brutas (`foto/meshy/meshy.glb`, `foto/hunyuan_bruto.glb`) e as fotos ficam na pasta.
 

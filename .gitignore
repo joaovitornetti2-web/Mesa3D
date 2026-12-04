@@ -36,3 +36,6 @@ models/mascote/*/foto/saida/teste_1cor/
 models/mascote/*/foto/meshy/*.json
 models/mascote/*/foto/meshy/*.url
 models/mascote/*/foto/meshy/textura.png
+models/mascote/*/*/saida_*/montado/
+models/mascote/*/*/saida_*/partes/
+models/mascote/*/*/saida_*/teste_1cor/

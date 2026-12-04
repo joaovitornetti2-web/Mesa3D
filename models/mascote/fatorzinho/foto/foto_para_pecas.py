@@ -22,7 +22,6 @@ from PIL import Image
 from skimage.measure import marching_cubes
 
 AQUI = Path(__file__).resolve().parent
-S = AQUI / "saida"
 CORES = ["branco", "azul", "pele", "marrom"]
 
 ap = argparse.ArgumentParser()
@@ -36,7 +35,11 @@ ap.add_argument("--fenda", type=float, default=1.0)
 ap.add_argument("--vao", type=float, default=1.0, help="vão entre peças nos cortes (mm)")
 ap.add_argument("--superficie", choices=["lisa", "voxel"], default="lisa",
                 help="lisa: superfície original da malha (voxels só para cores); voxel: superfície por marching cubes")
+ap.add_argument("--sem-pulso", action="store_true", help="mão colada no braço (boneco pequeno: bola do pulso fica fraca)")
+ap.add_argument("--d-quadril", type=float, default=9.0, help="bola do quadril no boneco de 100 mm (mm)")
+ap.add_argument("--saida", default="saida", help="pasta de saída (dentro de foto/)")
 A = ap.parse_args()
+S = AQUI / A.saida
 # medidas de cada malha (boneco de 100 mm): centro x, corte do quadril, do pescoço, do pulso, centro y do pescoço
 CFG = {"hunyuan": dict(glb="hunyuan_bruto.glb", xc=29.6, zq=18.6, zp=50.4, zw=32.0, yc=22.0),
        "meshy": dict(glb="meshy/meshy.glb", xc=30.65, zq=20.0, zp=50.4, zw=33.2, yc=23.0)}[A.fonte]
@@ -91,13 +94,14 @@ for idp, sgn, nm in [(3, -1, "d"), (4, 1, "e")]:
     fat = np.abs(zz - CFG["zw"] * E) < 0.5 * E
     W = np.array([xx[fat].mean(), yy[fat].mean(), CFG["zw"] * E])
     t = (X - W[0]) * a_desce[0] + (Y - W[1]) * a_desce[1] + (Z - W[2]) * a_desce[2]
-    mao = reg & (t > vao)
-    vaop = reg & (np.abs(t) <= vao)
-    peca[vaop] = 0
-    peca[mao] = 6 + (1 if nm == "d" else 2)                                 # 7 mão d, 8 mão e
     PULSO[nm] = (a_desce, W)
-    JUNTAS[f"pulso_{nm}"] = dict(face=W - a_desce * vao, dir=-a_desce, D=6.5 * E, bola=6 + (1 if nm == "d" else 2),
-                                 enc=idp, teto=None)
+    if not A.sem_pulso:
+        mao = reg & (t > vao)
+        vaop = reg & (np.abs(t) <= vao)
+        peca[vaop] = 0
+        peca[mao] = 6 + (1 if nm == "d" else 2)                                 # 7 mão d, 8 mão e
+        JUNTAS[f"pulso_{nm}"] = dict(face=W - a_desce * vao, dir=-a_desce, D=6.5 * E, bola=6 + (1 if nm == "d" else 2),
+                                     enc=idp, teto=None)
     # ombro: centro da face de contato braço/tronco na altura do ombro
     s = lado_braco(sgn)
     fat = reg & (np.abs(s) < 1.5) & (np.abs(Z - 44 * E) < 3 * E)
@@ -111,7 +115,7 @@ for idp, sgn, nm in [(3, -1, "d"), (4, 1, "e")]:
 for idp, nm in [(5, "d"), (6, "e")]:
     reg = (peca == idp) & (np.abs(Z - (Z_QUADRIL - vao - 0.6)) < 0.5)
     pts = np.stack([np.broadcast_to(c, occ.shape)[reg] for c in (X, Y)], 1).mean(0)
-    JUNTAS[f"quadril_{nm}"] = dict(face=np.array([*pts, Z_QUADRIL + vao]), dir=np.array([0, 0, 1.0]), D=9 * E,
+    JUNTAS[f"quadril_{nm}"] = dict(face=np.array([*pts, Z_QUADRIL + vao]), dir=np.array([0, 0, 1.0]), D=A.d_quadril * E,
                                    bola=idp, enc=2, teto=[0, 0, 1], sentido_face=-1)
 reg = (peca == 2) & (np.abs(Z - (Z_PESCOCO - vao - 0.6)) < 0.5)
 pts = np.stack([np.broadcast_to(c, occ.shape)[reg] for c in (X, Y)], 1).mean(0)
@@ -273,15 +277,17 @@ del ind
 cor[~occ] = -1
 
 NOMES = {1: "cabeca", 2: "tronco", 3: "braco_d", 4: "braco_e", 5: "perna_d", 6: "perna_e", 7: "mao_d", 8: "mao_e"}
+if A.sem_pulso:
+    del NOMES[7], NOMES[8]
 # o braço imprime com a bola do ombro para cima: o "teto" da cavidade do pulso é essa direção
-for nm in "de":
+for nm in "de" if not A.sem_pulso else "":
     JUNTAS[f"pulso_{nm}"]["teto"] = JUNTAS[f"ombro_{nm}"]["dir"]
-for k in range(1, 9):  # cada peça fica só com o pedaço maior (lascas soltas do corte viram vão)
+for k in NOMES:  # cada peça fica só com o pedaço maior (lascas soltas do corte viram vão)
     lab, nl = nd.label(peca == k)
     if nl > 1:
         tam = nd.sum(np.ones_like(lab), lab, range(1, nl + 1))
         peca[(lab > 0) & (lab != np.argmax(tam) + 1)] = 0
-for k in range(1, 9):
+for k in NOMES:
     print(f"  {NOMES[k]:8s} {np.sum(peca == k) * P**3 / 1000:5.1f} cm³  pedaços: {nd.label(peca == k)[1]}")
 
 # ---------------------------------------------------------------- 4. malhas
@@ -299,6 +305,13 @@ def to_tm(M):
     if len(mm.merge_from_vert):
         remap[np.asarray(mm.merge_from_vert)] = np.asarray(mm.merge_to_vert)
     t = trimesh.Trimesh(mm.vert_properties[:, :3], remap[np.asarray(mm.tri_verts)], process=False)
+    t.merge_vertices()
+    # tira faces degeneradas e pares de faces opostas (lâminas de espessura zero que sobram nos cortes)
+    f = t.faces
+    ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
+    _, inv, cnt = np.unique(np.sort(f, axis=1), axis=0, return_inverse=True, return_counts=True)
+    ok &= cnt[inv.ravel()] == 1
+    t.update_faces(ok)
     t.remove_unreferenced_vertices()
     return t
 
@@ -384,6 +397,8 @@ def solido_peca(k):
     M = M.trim_by_plane(list(nv), kk + vao)
     M = M.trim_by_plane([-1, 0, 0], -xc) if sgn < 0 else M.trim_by_plane([1, 0, 0], xc)
     a, W = PULSO["d" if sgn < 0 else "e"]
+    if k in (3, 4) and A.sem_pulso:
+        return maior(M)
     if k in (3, 4):
         return maior(M.trim_by_plane(list(-a), -(a @ W - vao)))
     return maior(M.trim_by_plane(list(a), a @ W + vao))
@@ -449,7 +464,9 @@ for nome, j in JUNTAS.items():
 
 # orientação de impressão: as bolas da peça para cima
 CIMA = {1: [0, 0, 1], 2: [0, 0, 1], 5: [0, 0, 1], 6: [0, 0, 1],
-        3: JUNTAS["ombro_d"]["dir"], 4: JUNTAS["ombro_e"]["dir"], 7: JUNTAS["pulso_d"]["dir"], 8: JUNTAS["pulso_e"]["dir"]}
+        3: JUNTAS["ombro_d"]["dir"], 4: JUNTAS["ombro_e"]["dir"], }
+if not A.sem_pulso:
+    CIMA.update({7: JUNTAS["pulso_d"]["dir"], 8: JUNTAS["pulso_e"]["dir"]})
 for k, nome in NOMES.items():
     corpos = corpos_lisos(k) if A.superficie == "lisa" else {}
     for c in range(4) if A.superficie == "voxel" else []:
