@@ -174,6 +174,7 @@ def grava_3mf(pos, destino):
         "filament_settings_id": ["Bambu PLA Basic @BBL A1"] * n_f,
         "filament_ids": ["GFA00"] * n_f,
         "filament_vendor": ["Bambu Lab"] * n_f,
+        "filament_density": ["1.26"] * n_f, "filament_diameter": ["1.75"] * n_f, "filament_cost": ["24.99"] * n_f,
         "default_filament_profile": ["Bambu PLA Basic @BBL A1"],
         "brim_type": "outer_only", "brim_width": "3", "sparse_infill_density": "15%",
         "enable_support": "1", "support_type": "tree(auto)", "support_on_build_plate_only": "1",

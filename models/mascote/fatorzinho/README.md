@@ -34,7 +34,7 @@ Gerar: `cd foto && python3 foto_para_pecas.py --altura 50 --voxel 0.15 --interf 
 e `python3 ../montar_3mf.py foto/saida_5cm`.
 
 **Mesa cheia de 5 cm** (`foto/saida_5cm/fatorzinho_mesa_cheia_x20.3mf`): 20 bonecos (120 peças) numa mesa (cabem até 29 com 3 mm),
-7 mm entre peças, canto de trás à direita livre para a torre de purga. Gerar: `python3 mesa_cheia.py foto/saida_5cm --n 20 --folga 7` (sem `--n`: o máximo).
+6 mm entre peças, canto de trás à direita (62 mm) livre para a torre de purga. Gerar: `python3 mesa_cheia.py foto/saida_5cm --n 20 --folga 6` (sem `--n`: o máximo).
 
 Regerar: `cd foto && python3 foto_para_pecas.py [--altura 120] [--interf 0.25]` e depois
 `python3 ../montar_3mf.py foto/saida`. As malhas brutas (`foto/meshy/meshy.glb`, `foto/hunyuan_bruto.glb`) e as fotos ficam na pasta.

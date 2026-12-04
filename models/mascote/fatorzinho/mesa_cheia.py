@@ -24,7 +24,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("pasta")
 ap.add_argument("--folga", type=float, default=3.0, help="distância mínima entre peças (mm)")
 ap.add_argument("--borda", type=float, default=5.0, help="margem da beira da mesa (mm)")
-ap.add_argument("--torre", type=float, default=45.0, help="canto reservado para a torre de purga (mm)")
+ap.add_argument("--torre", type=float, default=62.0, help="canto reservado para a torre de purga (mm)")
 ap.add_argument("--passo", type=int, default=15, help="giro em graus")
 ap.add_argument("--n", type=int, default=0, help="número fixo de bonecos (0 = o máximo que couber)")
 A = ap.parse_args()
@@ -189,17 +189,18 @@ arq["Metadata/model_settings.config"] = (
     '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "\n".join(cfg) +
     '\n  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="plater_name" value="Fatorzinho"/>\n'
     '    <metadata key="locked" value="false"/>\n' + "\n".join(inst) + "\n  </plate>\n</config>\n")
-tx = MESA - A.borda - A.torre + 5
+tx = MESA - A.borda - 40          # torre de 35 mm de largura encostada na direita
+ty = MESA - A.borda - A.torre + 6  # cresce para trás conforme as trocas de cor
 arq["Metadata/project_settings.config"] = json.dumps({
     "from": "project", "name": "project_settings", "version": "01.09.00.70",
     "printer_settings_id": "Bambu Lab A1 0.4 nozzle", "printer_model": "Bambu Lab A1", "nozzle_diameter": ["0.4"],
     "print_settings_id": "0.12mm Fine @BBL A1", "layer_height": "0.12",
     "filament_colour": [HEX[c] for c in CORES], "filament_type": ["PLA"] * 4,
-    "filament_settings_id": ["Bambu PLA Basic @BBL A1"] * 4, "filament_ids": ["GFA00"] * 4, "filament_vendor": ["Bambu Lab"] * 4,
+    "filament_settings_id": ["Bambu PLA Basic @BBL A1"] * 4, "filament_ids": ["GFA00"] * 4, "filament_vendor": ["Bambu Lab"] * 4, "filament_density": ["1.26"] * 4, "filament_diameter": ["1.75"] * 4, "filament_cost": ["24.99"] * 4,
     "default_filament_profile": ["Bambu PLA Basic @BBL A1"],
     "brim_type": "outer_only", "brim_width": "3", "sparse_infill_density": "15%",
     "enable_support": "1", "support_type": "tree(auto)", "support_on_build_plate_only": "1",
-    "enable_prime_tower": "1", "prime_tower_width": "35", "wipe_tower_x": [f"{tx:.0f}"], "wipe_tower_y": [f"{tx:.0f}"],
+    "enable_prime_tower": "1", "prime_tower_width": "35", "wipe_tower_x": [f"{tx:.0f}"], "wipe_tower_y": [f"{ty:.0f}"],
 }, indent=4)
 arq["[Content_Types].xml"] = (
     '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
