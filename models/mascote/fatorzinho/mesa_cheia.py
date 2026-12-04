@@ -26,6 +26,7 @@ ap.add_argument("--folga", type=float, default=3.0, help="distância mínima ent
 ap.add_argument("--borda", type=float, default=5.0, help="margem da beira da mesa (mm)")
 ap.add_argument("--torre", type=float, default=45.0, help="canto reservado para a torre de purga (mm)")
 ap.add_argument("--passo", type=int, default=15, help="giro em graus")
+ap.add_argument("--n", type=int, default=0, help="número fixo de bonecos (0 = o máximo que couber)")
 A = ap.parse_args()
 S = AQUI / A.pasta
 MESA, RES = 256.0, 0.5
@@ -116,19 +117,23 @@ def encaixa(n):
     return lista
 
 
-area_util = livre0.sum() * RES ** 2
-lo, hi = 0, int(area_util / sum(d["area"] for d in PECAS.values())) + 1   # hi: nem com encaixe perfeito
-melhor = None
-while hi - lo > 1:   # busca binária no número de bonecos
-    n = (lo + hi) // 2
-    r = encaixa(n)
-    print(f"  {n} bonecos: {'cabe' if r else 'não cabe'}", flush=True)
-    if r:
-        lo, melhor = n, r
-    else:
-        hi = n
-N = lo
-print(f"cabem {N} bonecos completos ({len(melhor)} peças)")
+if A.n:
+    melhor, N = encaixa(A.n), A.n
+    assert melhor, f"{A.n} bonecos não cabem com folga {A.folga} mm"
+else:
+    area_util = livre0.sum() * RES ** 2
+    lo, hi = 0, int(area_util / sum(d["area"] for d in PECAS.values())) + 1   # hi: nem com encaixe perfeito
+    melhor = None
+    while hi - lo > 1:   # busca binária no número de bonecos
+        n = (lo + hi) // 2
+        r = encaixa(n)
+        print(f"  {n} bonecos: {'cabe' if r else 'não cabe'}", flush=True)
+        if r:
+            lo, melhor = n, r
+        else:
+            hi = n
+    N = lo
+print(f"{N} bonecos completos ({len(melhor)} peças)")
 
 
 # ---------------------------------------------------------------- 3MF
