@@ -7,6 +7,8 @@
 Modelo 3D gerado no **Meshy** a partir das 3 vistas da imagem (frente, lateral, costas), com textura.
 As cores vêm da textura do Meshy (4 filamentos), o logo FATOR é vetorial e fica alinhado onde o Meshy o colocou,
 e o boneco é cortado em 8 peças com juntas de bola de encaixe.
+A casca de fora é a **superfície lisa original** do Meshy (os voxels só decidem onde fica cada cor);
+`--superficie voxel` volta ao modo antigo, com marching cubes.
 (Alternativa sem créditos: `--fonte hunyuan` usa a malha do Hunyuan3D-2 e projeta a foto para colorir.)
 
 | Junta | Movimento |

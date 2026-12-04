@@ -34,6 +34,8 @@ ap.add_argument("--interf", type=float, default=0.35, help="boca do encaixe meno
 ap.add_argument("--folga-bola", type=float, default=0.0, help="folga bola/cavidade por lado (mm)")
 ap.add_argument("--fenda", type=float, default=1.0)
 ap.add_argument("--vao", type=float, default=1.0, help="vão entre peças nos cortes (mm)")
+ap.add_argument("--superficie", choices=["lisa", "voxel"], default="lisa",
+                help="lisa: superfície original da malha (voxels só para cores); voxel: superfície por marching cubes")
 A = ap.parse_args()
 # medidas de cada malha (boneco de 100 mm): centro x, corte do quadril, do pescoço, do pulso, centro y do pescoço
 CFG = {"hunyuan": dict(glb="hunyuan_bruto.glb", xc=29.6, zq=18.6, zp=50.4, zw=32.0, yc=22.0),
@@ -78,6 +80,7 @@ peca[(Z < Z_QUADRIL - vao) & occ & (X >= xc)] = 6
 
 # pulso: plano perpendicular ao braço (que desce inclinado para fora)
 JUNTAS = {}
+PULSO = {}
 for idp, sgn, nm in [(3, -1, "d"), (4, 1, "e")]:
     a_desce = np.array([sgn * 0.2556, 0, -1.0])
     a_desce /= np.linalg.norm(a_desce)
@@ -92,6 +95,7 @@ for idp, sgn, nm in [(3, -1, "d"), (4, 1, "e")]:
     vaop = reg & (np.abs(t) <= vao)
     peca[vaop] = 0
     peca[mao] = 6 + (1 if nm == "d" else 2)                                 # 7 mão d, 8 mão e
+    PULSO[nm] = (a_desce, W)
     JUNTAS[f"pulso_{nm}"] = dict(face=W - a_desce * vao, dir=-a_desce, D=6.5 * E, bola=6 + (1 if nm == "d" else 2),
                                  enc=idp, teto=None)
     # ombro: centro da face de contato braço/tronco na altura do ombro
@@ -286,6 +290,10 @@ def to_mf(t):
 
 
 def to_tm(M):
+    M = M.simplify(0.002)   # junta vértices quase iguais (senão o STL em float32 vira não-manifold)
+    partes = [q for q in M.decompose() if q.volume() > 0.05]
+    if partes:
+        M = mf.Manifold.batch_boolean(partes, mf.OpType.Add)
     mm = M.to_mesh()
     remap = np.arange(len(mm.vert_properties))
     if len(mm.merge_from_vert):
@@ -343,6 +351,82 @@ def encaixe(j, centro):
     return gota + canal.transform(T[:3])
 
 
+def maior(M):
+    partes = M.decompose()
+    return max(partes, key=lambda q: q.volume()) if len(partes) > 1 else M
+
+
+def maior_limpo(M):
+    """tira lascas minúsculas (< 0.05 mm³) que sobram das booleanas"""
+    partes = [q for q in M.decompose() if q.volume() > 0.05]
+    return mf.Manifold.batch_boolean(partes, mf.OpType.Add) if partes else M
+
+
+def solido_peca(k):
+    """Peça k recortada da malha original (lisa) pelos mesmos planos dos voxels, com o vão."""
+    M = MALHA
+    if k == 1:
+        return maior(M.trim_by_plane([0, 0, 1], Z_PESCOCO + vao))
+    if k in (5, 6):
+        M = M.trim_by_plane([0, 0, -1], -(Z_QUADRIL - vao))
+        return maior(M.trim_by_plane([-1, 0, 0], -xc) if k == 5 else M.trim_by_plane([1, 0, 0], xc))
+    M = M.trim_by_plane([0, 0, 1], Z_QUADRIL + vao).trim_by_plane([0, 0, -1], -(Z_PESCOCO - vao))
+    planos = {}
+    for sgn in (-1, 1):
+        nv = np.array([sgn * nb[0], 0, nb[2]])
+        planos[sgn] = (nv, sgn * xc * nb[0] + 30 * E * nb[2] + 15.2 * E * nb[0])
+    if k == 2:
+        for nv, kk in planos.values():
+            M = M.trim_by_plane(list(-nv), -(kk - vao))
+        return maior(M)
+    sgn = -1 if k in (3, 7) else 1
+    nv, kk = planos[sgn]
+    M = M.trim_by_plane(list(nv), kk + vao)
+    M = M.trim_by_plane([-1, 0, 0], -xc) if sgn < 0 else M.trim_by_plane([1, 0, 0], xc)
+    a, W = PULSO["d" if sgn < 0 else "e"]
+    if k in (3, 4):
+        return maior(M.trim_by_plane(list(-a), -(a @ W - vao)))
+    return maior(M.trim_by_plane(list(a), a @ W + vao))
+
+
+def corpos_lisos(k):
+    """Corpos de cor da peça k: casca externa = malha original; divisa entre cores = marching cubes das cores
+    (estendidas para fora da peça, para a divisa sempre atravessar a casca)."""
+    Pk = solido_peca(k)
+    idx = np.argwhere(peca == k)
+    lo, hi = np.maximum(idx.min(0) - 8, 0), np.minimum(idx.max(0) + 9, occ.shape)
+    sl = tuple(slice(a, b) for a, b in zip(lo, hi))
+    ck = np.where(peca[sl] == k, cor[sl], -1)
+    _, ind = nd.distance_transform_edt(ck < 0, return_indices=True)
+    ck = ck[tuple(ind)]
+    vol = {c: int((ck[peca[sl] == k] == c).sum()) for c in range(4)}
+    usadas = sorted([c for c in range(4) if vol[c] >= 40], key=lambda c: vol[c])
+    if len(usadas) <= 1:
+        return {usadas[0] if usadas else 0: Pk}
+    corpos, acum = {}, mf.Manifold()
+    for c in usadas[:-1]:
+        sub = np.pad(nd.gaussian_filter((ck == c).astype(np.float32), 0.8), 1)
+        # nível 0.45 (não 0.5): entre duas cores as superfícies a 0.5 coincidem e a booleana fica beliscada
+        v, f, _, _ = marching_cubes(sub, 0.45, spacing=(P, P, P))
+        t = trimesh.Trimesh(v + org + (lo - 1) * P, f[:, ::-1])
+        t.update_faces(t.nondegenerate_faces())
+        t.merge_vertices()
+        R = to_mf(t)
+        B = (Pk ^ R) - acum      # subtrai as regiões brutas (não os corpos): sem faces coincidentes na casca
+        acum = acum + R
+        if B.volume() > 1e-3:
+            corpos[c] = maior_limpo(B)
+    corpos[usadas[-1]] = maior_limpo(Pk - acum)
+    return corpos
+
+
+if A.superficie == "lisa":
+    lisa = trimesh.Trimesh(m.vertices.copy(), m.faces.copy(), process=True)
+    lisa.merge_vertices()
+    print("malha original fechada:", lisa.is_watertight, "faces", len(lisa.faces))
+    MALHA = to_mf(lisa)
+    assert MALHA.status() == mf.Error.NoError, MALHA.status()
+
 (S / "partes").mkdir(parents=True, exist_ok=True)
 (S / "montado").mkdir(parents=True, exist_ok=True)
 for f in list((S / "partes").glob("*.stl")) + list((S / "montado").glob("*.stl")):
@@ -367,8 +451,8 @@ for nome, j in JUNTAS.items():
 CIMA = {1: [0, 0, 1], 2: [0, 0, 1], 5: [0, 0, 1], 6: [0, 0, 1],
         3: JUNTAS["ombro_d"]["dir"], 4: JUNTAS["ombro_e"]["dir"], 7: JUNTAS["pulso_d"]["dir"], 8: JUNTAS["pulso_e"]["dir"]}
 for k, nome in NOMES.items():
-    corpos = {}
-    for c in range(4):
+    corpos = corpos_lisos(k) if A.superficie == "lisa" else {}
+    for c in range(4) if A.superficie == "voxel" else []:
         msk = (peca == k) & (cor == c)
         if msk.sum() < 40:
             continue
