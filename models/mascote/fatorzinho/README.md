@@ -1,5 +1,36 @@
 # Fatorzinho – mascote articulado da FATOR
 
+## Versão fiel à foto (principal) – pasta `foto/`
+
+![vistas](foto/saida/fatorzinho_vistas.png)
+
+Modelo 3D gerado a partir da própria imagem do mascote (Hunyuan3D-2), pintado projetando a foto
+(frente, lateral e costas) e cortado em 8 peças com juntas de bola de encaixe. Logo FATOR vetorial embutido no peito.
+
+| Junta | Movimento |
+|---|---|
+| Pescoço (bola 10 mm) | cabeça gira 360° e inclina um pouco |
+| Ombros (bola 8 mm) | braço gira 360° para frente/trás |
+| Pulsos (bola 6.5 mm) | mão gira 360° |
+| Quadril (bola 9 mm) | perna gira e balança um pouco |
+
+| Arquivo (`foto/saida/`) | Para quê |
+|---|---|
+| `fatorzinho_teste_1cor.stl` | teste: as 8 peças na posição de impressão, 1 cor |
+| `fatorzinho_colorido.3mf` | final: 8 objetos, cada cor já ligada ao filamento (1 branco, 2 azul-marinho, 3 pele, 4 marrom) |
+| `partes/<peça>_<cor>.stl` | reserva para montar as cores à mão (gerados pelo script, fora do git) |
+
+Impressão (100 mm de altura, ~52 g): PLA, camada 0.12 mm, 15% de preenchimento, brim 3 mm.
+**Precisa de suporte em árvore (só da mesa)** na cabeça (queixo e orelhas), nos braços e nas mãos: são formas
+arredondadas da foto. Tronco e pernas imprimem sem suporte. As bolas sempre ficam para cima.
+
+Regerar: `cd foto && python3 foto_para_pecas.py [--altura 120] [--interf 0.25]` e depois
+`python3 ../montar_3mf.py foto/saida`. A malha bruta `foto/hunyuan_bruto.glb` e as fotos ficam na pasta.
+
+---
+
+## Versão 1 (geométrica, OpenSCAD)
+
 ![vistas](saida/fatorzinho_vistas.png)
 
 Boneco de **100 mm** (parâmetro `ALTURA` no `.scad`) em 8 peças, unidas por juntas de bola com encaixe de pressão:

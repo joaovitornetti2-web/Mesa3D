@@ -30,3 +30,6 @@ models/presentes/*/saida/
 models/presentes/*/desenho_*
 models/presentes/*/saida_*/
 models/mascote/*/saida/montado/
+models/mascote/*/*/saida/montado/
+models/mascote/*/foto/saida/partes/
+models/mascote/*/foto/saida/teste_1cor/

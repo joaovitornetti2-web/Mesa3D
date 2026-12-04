@@ -15,8 +15,10 @@ import numpy as np
 import trimesh
 
 AQUI = Path(__file__).resolve().parent
-S = AQUI / "saida"
-PECAS = ["tronco", "cabeca", "manga_d", "manga_e", "mao_d", "mao_e", "perna_d", "perna_e"]
+import sys
+S = (AQUI / sys.argv[1]) if len(sys.argv) > 1 else AQUI / "saida"
+ORDEM = ["cabeca", "tronco", "manga_d", "manga_e", "braco_d", "braco_e", "mao_d", "mao_e", "perna_d", "perna_e"]
+PECAS = [p for p in ORDEM if any((S / "partes").glob(f"{p}_*.stl"))]
 CORES = ["branco", "azul", "pele", "marrom"]          # filamento 1, 2, 3, 4
 HEX = {"branco": "#F4F4F4", "azul": "#1F3A7A", "pele": "#F2C9A0", "marrom": "#4A2C1D"}
 RGB = {"branco": [0.96, 0.96, 0.96], "azul": [0.12, 0.23, 0.48], "pele": [0.95, 0.79, 0.63], "marrom": [0.29, 0.17, 0.11]}
@@ -188,9 +190,10 @@ def previas(pos):
             if (S / "montado" / f"{p}_{c}.stl").exists():
                 linhas.append(f'color({RGB[c]}) import("montado/{p}_{c}.stl");')
     mont = "\n".join(linhas)
-    render(mont, S / "fatorzinho_frente.png", "0,-260,62,0,0,52")
-    render(mont, S / "fatorzinho_3-4.png", "150,-200,120,0,0,52")
-    render(mont, S / "fatorzinho_costas.png", "-60,240,90,0,0,52")
+    va = ("--viewall", "--autocenter")
+    render(mont, S / "fatorzinho_frente.png", "0,0,0,90,0,0,0", extra=va)
+    render(mont, S / "fatorzinho_3-4.png", "0,0,0,78,0,35,0", extra=va)
+    render(mont, S / "fatorzinho_costas.png", "0,0,0,90,0,180,0", extra=va)
     mesa = []
     for p in PECAS:
         for c in CORES:
@@ -216,7 +219,12 @@ def main():
     grava_3mf(pos, S / "fatorzinho_colorido.3mf")
     mesa = []
     for p in PECAS:
-        m = trimesh.load(S / "teste_1cor" / f"{p}_todas.stl", force="mesh")
+        f = S / "teste_1cor" / f"{p}_todas.stl"
+        if not f.exists():  # une as cores da peça numa malha só
+            f.parent.mkdir(exist_ok=True)
+            ms = [m for c in CORES if (m := carrega("partes", p, c)) is not None]
+            trimesh.boolean.union(ms, engine="manifold").export(f)
+        m = trimesh.load(f, force="mesh")
         m.apply_translation(pos[p])
         mesa.append(m)
     t = trimesh.util.concatenate(mesa)
