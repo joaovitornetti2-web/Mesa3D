@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orçamento – Boneco Fator – Ateliê do Mestre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --papel: #f4ecdf; --papel-2: #ebe0cf; --tinta: #21172e; --tinta-2: #5b4e6b; --roxo: #1f1633; --amarelo: #ffcf3f; --creme: #fff6e8; --linha: #d9cbb5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 210mm; height: 297mm; background: var(--papel); color: var(--tinta); font: 400 10.5pt/1.45 "Nunito", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; flex-direction: column; }
+  h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; margin: 0; line-height: 1.1; }
+
+  .topo { background: var(--roxo); color: var(--creme); padding: 13mm 16mm 11mm; display: flex; justify-content: space-between; align-items: center; }
+  .marca { display: flex; align-items: center; gap: 4mm; }
+  .marca svg { width: 15mm; height: 15mm; }
+  .marca h1 { font-size: 21pt; color: var(--creme); }
+  .marca p { margin: 1mm 0 0; color: var(--amarelo); font-weight: 800; font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; }
+  .contato { text-align: right; font-size: 9.5pt; line-height: 1.6; }
+  .contato b { color: var(--amarelo); }
+
+  main { padding: 10mm 16mm 0; flex: 1; }
+  .titulo { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--tinta); padding-bottom: 4mm; }
+  .titulo h2 { font-size: 26pt; }
+  .titulo h2 span { background: linear-gradient(transparent 58%, var(--amarelo) 58%, var(--amarelo) 92%, transparent 92%); padding: 0 1mm; }
+  .titulo .data { text-align: right; font-size: 9.5pt; color: var(--tinta-2); line-height: 1.6; }
+  .titulo .data b { color: var(--tinta); }
+
+  .partes { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 6mm 0; }
+  .cartao { background: var(--creme); border: 1px solid var(--linha); border-radius: 4mm; padding: 4.5mm 5mm; }
+  .rotulo { font-size: 7.5pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); margin-bottom: 1.5mm; }
+  .cartao .grande { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 14pt; }
+  .cartao .peq { color: var(--tinta-2); font-size: 9.5pt; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+  th { text-align: left; font-size: 7.5pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); padding: 0 0 2.5mm; border-bottom: 1px solid var(--linha); }
+  th.qtd, td.qtd { text-align: right; white-space: nowrap; }
+  td { padding: 3.5mm 0; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  td .item { font-weight: 800; font-size: 11pt; }
+  td .det { color: var(--tinta-2); font-size: 9.5pt; margin-top: .5mm; }
+  td.qtd { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 12pt; padding-left: 6mm; }
+
+  .total { margin-top: 6mm; background: var(--roxo); color: var(--creme); border-radius: 4mm; padding: 5mm 7mm; display: flex; justify-content: space-between; align-items: center; }
+  .total .rotulo { color: var(--amarelo); margin: 0; font-size: 9pt; }
+  .total .obs { font-size: 9pt; opacity: .8; margin-top: 1mm; }
+  .total .valor { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 30pt; color: var(--amarelo); line-height: 1; }
+
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 7mm; }
+  .infos h3 { font-size: 12pt; margin-bottom: 2mm; display: flex; align-items: center; gap: 2mm; }
+  .infos h3::before { content: ""; width: 3mm; height: 3mm; border-radius: 1mm; background: var(--amarelo); border: 1px solid var(--tinta); }
+  .infos ul { margin: 0; padding-left: 4.5mm; font-size: 9.5pt; }
+  .infos li { margin-bottom: 1.2mm; }
+  .cores { display: flex; gap: 3mm; flex-wrap: wrap; margin-top: 1.5mm; font-size: 9pt; }
+  .cores span { display: inline-flex; align-items: center; gap: 1.3mm; }
+  .cores i { width: 3.4mm; height: 3.4mm; border-radius: 50%; border: 1px solid var(--tinta); display: inline-block; }
+
+  .passos { margin-top: 7mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .passo { border-top: 2px solid var(--tinta); padding-top: 2mm; font-size: 8.8pt; color: var(--tinta-2); }
+  .passo b { display: block; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 10.5pt; color: var(--tinta); margin-bottom: .5mm; }
+  .passo em { font-style: normal; color: #c0141c; font-weight: 800; margin-right: 1mm; }
+
+  footer { margin-top: auto; padding: 6mm 16mm 9mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5pt; color: var(--tinta-2); }
+  footer .lema { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13pt; color: var(--tinta); }
+  footer .lema span { background: var(--amarelo); padding: 0 1.5mm; }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><clipPath id="h"><path d="M32 4 56 18v28L32 60 8 46V18Z"/></clipPath><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="#fff6e8"/><g clip-path="url(#h)" fill="#ffcf3f"><rect y="10" width="64" height="4"/><rect y="21" width="64" height="4"/><rect y="32" width="64" height="4"/><rect y="43" width="64" height="4"/><rect y="54" width="64" height="4"/></g><path d="M32 17 45 41H19Z" fill="#1f1633"/></svg>
+    <div>
+      <h1>Ateliê do Mestre</h1>
+      <p>Impressão 3D sob encomenda</p>
+    </div>
+  </div>
+  <div class="contato">
+    <b>WhatsApp</b> +55 47 99631-6880<br>
+    <b>Site</b> ateliedomestre.vercel.app
+  </div>
+</header>
+
+<main>
+  <div class="titulo">
+    <h2><span>Orçamento</span></h2>
+    <div class="data">
+      Data <b>04/12/2026</b><br>
+      Validade <b>15 dias</b>
+    </div>
+  </div>
+
+  <div class="partes">
+    <div class="cartao">
+      <div class="rotulo">Cliente</div>
+      <div class="grande">Fator Contabilidade</div>
+      <div class="peq">Blumenau – SC</div>
+    </div>
+    <div class="cartao">
+      <div class="rotulo">Peça / projeto</div>
+      <div class="grande">Boneco Fator</div>
+      <div class="peq">Impressão 3D em PLA, cores do próprio filamento</div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Incluso neste orçamento</th><th class="qtd">Quantidade</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><div class="item">Filamento PLA</div><div class="det">Material da peça, já contando a purga das trocas de cor.</div></td>
+        <td class="qtd">330 g</td>
+      </tr>
+      <tr>
+        <td><div class="item">Impressão</div><div class="det">Tempo de máquina na Bambu Lab A1 Combo, com troca automática de até 4 cores na mesma peça.</div></td>
+        <td class="qtd">34 h</td>
+      </tr>
+      <tr>
+        <td><div class="item">Mão de obra</div><div class="det">Preparação e conferência do arquivo, acompanhamento da impressão, retirada de suportes e acabamento.</div></td>
+        <td class="qtd">incluída</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="total">
+    <div>
+      <div class="rotulo">Valor total</div>
+      <div class="obs">Pagamento por Pix · frete à parte</div>
+    </div>
+    <div class="valor">R$ 90,00</div>
+  </div>
+
+  <div class="infos">
+    <div>
+      <h3>Condições</h3>
+      <ul>
+        <li>Pagamento por Pix.</li>
+        <li>Prazo de produção combinado pelo WhatsApp.</li>
+        <li>A peça é impressa depois do pedido, e você recebe uma foto dela antes do envio.</li>
+        <li>Entrega pelos Correios para todo o Brasil, ou retirada combinada.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Sobre a peça</h3>
+      <ul>
+        <li>As cores vêm do próprio filamento: não precisa de pintura.</li>
+        <li>Linhas finas de camada na superfície são normais na impressão 3D.</li>
+        <li>PLA é rígido e leve. Evite sol forte e calor: amolece acima de uns 55 °C.</li>
+      </ul>
+      <div class="cores">
+        <span><i style="background:#1a1a1a"></i>Preto</span>
+        <span><i style="background:#ece9e2"></i>Branco</span>
+        <span><i style="background:#c0141c"></i>Vermelho</span>
+        <span><i style="background:#f26b1d"></i>Laranja</span>
+        <span><i style="background:#f08cb4"></i>Rosa</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="passos">
+    <div class="passo"><b><em>1</em>Aprovação</b>Você confirma o orçamento pelo WhatsApp.</div>
+    <div class="passo"><b><em>2</em>Pagamento</b>Pix e combinamos o prazo.</div>
+    <div class="passo"><b><em>3</em>Impressão</b>Foto da peça pronta antes do envio.</div>
+    <div class="passo"><b><em>4</em>Entrega</b>Correios ou retirada combinada.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="lema">Do arquivo <span>à sua mesa.</span></div>
+  <div>Ateliê do Mestre · Orçamento Boneco Fator · 04/12/2026</div>
+</footer>
+
+</body>
+</html>
