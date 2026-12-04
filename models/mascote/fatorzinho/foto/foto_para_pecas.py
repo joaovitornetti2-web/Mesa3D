@@ -31,7 +31,9 @@ ap.add_argument("--altura", type=float, default=100.0)
 ap.add_argument("--voxel", type=float, default=0.3)
 ap.add_argument("--interf", type=float, default=0.35, help="boca do encaixe menor que a bola, por lado (mm)")
 ap.add_argument("--folga-bola", type=float, default=0.0, help="folga bola/cavidade por lado (mm)")
-ap.add_argument("--fenda", type=float, default=1.0)
+ap.add_argument("--fenda", type=float, default=1.0, help="largura da fenda da bola (mm)")
+ap.add_argument("--fendas", type=int, default=2, choices=[0, 1, 2], help="2 = em cruz (bola mais macia), 1 = uma só (segura mais)")
+ap.add_argument("--haste", type=float, default=0.55, help="raio da haste da bola / raio da bola (mais grosso = mais forte)")
 ap.add_argument("--vao", type=float, default=1.0, help="vão entre peças nos cortes (mm)")
 ap.add_argument("--superficie", choices=["lisa", "voxel"], default="lisa",
                 help="lisa: superfície original da malha (voxels só para cores); voxel: superfície por marching cubes")
@@ -334,13 +336,14 @@ def alinhar(d):
 
 def bola(j):
     r = j["D"] / 2
-    rh = r * 0.55
+    rh = r * A.haste
     prof = max(np.sqrt(max(r * r - (j["D"] / 2 - A.interf) ** 2, 0)) + 0.4, 0.27 * j["D"])
     haste = prof + 2 * vao + 2.573
     b = mf.Manifold.sphere(r, 64)
-    b += mf.Manifold.cylinder(r * 0.707 - rh, rh, r * 0.707, 48).translate([0, 0, -r * 0.707 - (r * 0.707 - rh)])
+    if rh < r * 0.7:   # cone de apoio da bola (haste fina); haste grossa já apoia a bola sozinha
+        b += mf.Manifold.cylinder(r * 0.707 - rh, rh, r * 0.707, 48).translate([0, 0, -r * 0.707 - (r * 0.707 - rh)])
     b += mf.Manifold.cylinder(haste, rh, rh, 48).translate([0, 0, -haste])
-    for a in (0, 90):
+    for a in (0, 90)[:A.fendas]:
         b -= mf.Manifold.cube([A.fenda, 2 * r + 2, 2 * r]).translate([-A.fenda / 2, -r - 1, -0.4 * r]).rotate([0, 0, a])
     T = alinhar(j["dir"])
     T[:3, 3] = j["face"] + np.asarray(j["dir"]) * prof

@@ -29,8 +29,8 @@ Impressão (100 mm de altura, ~57 g): PLA, camada 0.12 mm, 15% de preenchimento,
 arredondadas da foto. Tronco e pernas imprimem sem suporte. As bolas sempre ficam para cima.
 
 **Versão de 5 cm** (`foto/saida_5cm/`, ~7 g): mão colada no braço (a bola do pulso ficaria com 3 mm e parede de 0,5 mm),
-cabeça, ombros e quadril continuam girando. Juntas mais justas (`--interf 0.2 --fenda 0.5`). O logo FATOR fica com letras de ~2 mm.
-Gerar: `cd foto && python3 foto_para_pecas.py --altura 50 --voxel 0.15 --interf 0.2 --fenda 0.5 --vao 0.6 --sem-pulso --d-quadril 8 --saida saida_5cm`
+cabeça, ombros e quadril continuam girando. Juntas reforçadas: haste grossa (`--haste 0.72`), uma fenda só (`--fendas 1 --fenda 0.6`) e encaixe mais justo (`--interf 0.25`). O logo FATOR fica com letras de ~2 mm.
+Gerar: `cd foto && python3 foto_para_pecas.py --altura 50 --voxel 0.15 --interf 0.25 --fenda 0.6 --fendas 1 --haste 0.72 --vao 0.6 --sem-pulso --d-quadril 8 --saida saida_5cm`
 e `python3 ../montar_3mf.py foto/saida_5cm`.
 
 **Mesa cheia de 5 cm** (`foto/saida_5cm/fatorzinho_mesa_cheia_x20.3mf`): 20 bonecos (120 peças) numa mesa (cabem até 29 com 3 mm),
