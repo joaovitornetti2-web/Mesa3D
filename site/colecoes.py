@@ -44,6 +44,9 @@ NOMES = {   # nomes oficiais dos sistemas (sobrepõem o nome do docstring)
     "bandeja_nuvem": "Bandeja da Tormenta", "moedas": "Tibares de Arton", "pergaminho": "Pergaminho de Arton",
     "machado": "Machado de Tapista", "arvore": "Árvore de Arton",
 }
+# peças refeitas no Meshy: a malha não é fechada, então o peso estimado pelo volume não vale; preço fixo
+PRECO_FIXO = {"dragaozinho": 29.90, "corujurso": 29.90, "entidade": 29.90, "mascara": 39.90,
+              "minotauro": 29.90, "goblin": 29.90, "aberracao": 29.90, "gargula": 39.90}
 AJUSTES = {
     "iniciativa": dict(unidade="conjunto de 8"),
     "moedas": dict(unidade="conjunto de 30", mult=10),
@@ -216,7 +219,7 @@ def cmd_site():
                 "unidade": AJUSTES.get(n, {}).get("unidade", "a peça"), "desc": desc,
                 "medidas": [["Tamanho", f"{x} × {y} × {z} mm"], ["Cores", f"{cores} {'cor' if cores == 1 else 'cores'} no AMS"]],
                 "opcoes": [{"chave": "cor", "nome": "Cor", "itens": itens}],
-                "_img": f"img/col_{n}_", "preco": round(preco(g, h), 2),
+                "_img": f"img/col_{n}_", "preco": PRECO_FIXO.get(n, round(preco(g, h), 2)),
             })
     js = "const COLECOES = [\n" + ",\n".join(json.dumps(p, ensure_ascii=False) for p in prods) + "\n];\n"
     js += "COLECOES.forEach(p => { const base = p._img; p.img = s => base + s.cor + \".webp\"; p.alt = s => p.nome + \" na cor \" + s.nomes.cor.toLowerCase(); PRODUTOS.push(p); });\n"
