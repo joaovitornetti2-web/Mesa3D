@@ -26,6 +26,8 @@ S = AQUI / "saida"
 CORES = ["branco", "azul", "pele", "marrom"]
 
 ap = argparse.ArgumentParser()
+ap.add_argument("--fonte", choices=["meshy", "hunyuan"], default="meshy",
+                help="meshy: malha+textura do Meshy (cores pela textura); hunyuan: malha sem textura (cores projetadas da foto)")
 ap.add_argument("--altura", type=float, default=100.0)
 ap.add_argument("--voxel", type=float, default=0.3)
 ap.add_argument("--interf", type=float, default=0.35, help="boca do encaixe menor que a bola, por lado (mm)")
@@ -33,11 +35,14 @@ ap.add_argument("--folga-bola", type=float, default=0.0, help="folga bola/cavida
 ap.add_argument("--fenda", type=float, default=1.0)
 ap.add_argument("--vao", type=float, default=1.0, help="vão entre peças nos cortes (mm)")
 A = ap.parse_args()
+# medidas de cada malha (boneco de 100 mm): centro x, corte do quadril, do pescoço, do pulso, centro y do pescoço
+CFG = {"hunyuan": dict(glb="hunyuan_bruto.glb", xc=29.6, zq=18.6, zp=50.4, zw=32.0, yc=22.0),
+       "meshy": dict(glb="meshy/meshy.glb", xc=30.65, zq=20.0, zp=50.4, zw=33.2, yc=23.0)}[A.fonte]
 E = A.altura / 100.0          # medidas abaixo são para o boneco de 100 mm
 P = A.voxel
 
 # ---------------------------------------------------------------- 1. voxels
-m = trimesh.load(AQUI / "hunyuan_bruto.glb").to_geometry()
+m = trimesh.load(AQUI / CFG["glb"]).to_geometry()
 m.apply_transform(np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]]))  # Y-up -> Z-up, frente = -Y
 m.apply_translation(-m.bounds[0])
 m.apply_scale(A.altura / m.extents[2])
@@ -49,9 +54,9 @@ I, J, K = np.indices(occ.shape, sparse=True)
 X, Y, Z = org[0] + I * P, org[1] + J * P, org[2] + K * P
 
 # ---------------------------------------------------------------- 3. cortes
-xc = 29.6 * E
+xc = CFG["xc"] * E
 vao = A.vao / 2
-Z_QUADRIL, Z_PESCOCO = 18.6 * E, 50.4 * E
+Z_QUADRIL, Z_PESCOCO = CFG["zq"] * E, CFG["zp"] * E
 # plano entre braço e tronco (vista de frente): |x - xc| = 15.2 - 0.2556 (z - 30)
 nb = np.array([1, 0, 0.2556]) / np.linalg.norm([1, 0, 0.2556])     # normal (lado +x), aponta para fora
 
@@ -80,8 +85,8 @@ for idp, sgn, nm in [(3, -1, "d"), (4, 1, "e")]:
     zz = np.broadcast_to(Z, occ.shape)[reg]
     xx = np.broadcast_to(X, occ.shape)[reg]
     yy = np.broadcast_to(Y, occ.shape)[reg]
-    fat = np.abs(zz - 32.0 * E) < 0.5 * E
-    W = np.array([xx[fat].mean(), yy[fat].mean(), 32.0 * E])
+    fat = np.abs(zz - CFG["zw"] * E) < 0.5 * E
+    W = np.array([xx[fat].mean(), yy[fat].mean(), CFG["zw"] * E])
     t = (X - W[0]) * a_desce[0] + (Y - W[1]) * a_desce[1] + (Z - W[2]) * a_desce[2]
     mao = reg & (t > vao)
     vaop = reg & (np.abs(t) <= vao)
@@ -187,22 +192,52 @@ pecaq = peca[tuple(ind)]
 del ind
 pv = pecaq[si, sj, sk]
 # onde cada cor pode aparecer (pela foto): evita sombra virar outra cor
-zz, xr, fr = pz / E, np.abs(px / E - 29.6), n[:, 1] < -0.3
-rpesc = np.hypot(px / E - 29.6, py / E - 22.0)
+zz, xr, fr = pz / E, np.abs(px / E - CFG["xc"]), n[:, 1] < -0.3
+rpesc = np.hypot(px / E - CFG["xc"], py / E - CFG["yc"])
 perm = PERM[pv].copy()
 cab, tro, bra, per = pv == 1, pv == 2, (pv == 3) | (pv == 4), (pv == 5) | (pv == 6)
-perm[cab, 0] &= (fr & (zz > 62) & (zz < 75))[cab]
-perm[cab, 2] &= (((zz < 80) & (n[:, 1] < -0.15)) | ((zz < 67) & (np.abs(n[:, 0]) > 0.45)) | (zz < 57))[cab]
-perm[tro, 1] &= ((zz < 30.5) | ((zz > 44) & (rpesc < 13)))[tro]   # o logo entra depois, vetorial
-perm[tro, 2] &= (zz > 48.5)[tro]
-perm[bra, 1] &= ((zz > 33) & (zz < 42))[bra]
-perm[bra, 2] &= (zz < 41)[bra]
-perm[bra, 0] &= (zz > 35)[bra]
-perm[per, 0] &= ((zz < 6) | (fr & (zz < 9.5)))[per]
-perm[per, 1] &= (zz > 2.2)[per]   # sola branca em volta
+perm[tro, 1] &= ((zz < 30.5) | ((zz > 44) & (rpesc < 13)) | (fr & (zz > 40.5) & (xr < 2.0)))[tro]   # o logo entra depois, vetorial
+if A.fonte == "hunyuan":
+  perm[cab, 0] &= (fr & (zz > 62) & (zz < 75))[cab]
+  perm[cab, 2] &= (((zz < 80) & (n[:, 1] < -0.15)) | ((zz < 67) & (np.abs(n[:, 0]) > 0.45)) | (zz < 57))[cab]
+  perm[tro, 2] &= (zz > 48.5)[tro]
+  perm[bra, 1] &= ((zz > 33) & (zz < 42))[bra]
+  perm[bra, 2] &= (zz < 41)[bra]
+  perm[bra, 0] &= (zz > 35)[bra]
+  perm[per, 0] &= ((zz < 6) | (fr & (zz < 9.5)))[per]
+  perm[per, 1] &= (zz > 2.2)[per]   # sola branca em volta
 rot = -np.ones(len(si), int)
-melhor = np.full(len(si), -1.0)
-for nome in vistas:
+LOGO = dict(XC=CFG["xc"] - 0.2, ZTOPO=37.0, LARG=17.5)
+if A.fonte == "meshy":  # cor = textura do Meshy no ponto da malha mais perto de cada voxel da superfície
+    TEXPAL = [((49, 23, 16), 3), ((43, 18, 11), 3), ((254, 202, 164), 2), ((235, 150, 140), 2), ((183, 99, 87), 3), ((120, 40, 30), 3),
+              ((8, 44, 93), 1), ((8, 38, 82), 1), ((95, 97, 114), 1),
+              ((249, 245, 253), 0), ((230, 224, 233), 0), ((174, 165, 169), 0)]
+    TP = np.array([t[0] for t in TEXPAL], float)
+    TL = np.array([t[1] for t in TEXPAL])
+    pts = np.stack([px, py, pz], 1)
+    _, _, fi = trimesh.proximity.closest_point(m, pts)
+    cp = trimesh.triangles.closest_point(m.triangles[fi], pts)
+    bc = trimesh.triangles.points_to_barycentric(m.triangles[fi], cp)
+    uv = (m.visual.uv[m.faces[fi]] * bc[:, :, None]).sum(1)
+    tex = np.asarray(m.visual.material.baseColorTexture.convert("RGB"))
+    th, tw = tex.shape[:2]
+    rgb = tex[np.clip(((1 - uv[:, 1] % 1) * th).astype(int), 0, th - 1), np.clip((uv[:, 0] % 1 * tw).astype(int), 0, tw - 1)].astype(float)
+    d = np.linalg.norm(rgb[:, None, :] - TP[None], axis=2)
+    livre = TL[d.argmin(1)]
+    # onde está o logo na textura: azul na frente do peito -> posição do logo vetorial
+    peito = tro & fr & (zz > 30.5) & (zz < 41.5) & (xr < 13)
+    lg = peito & (livre == 1)
+    if lg.sum() > 50:
+        xs, zs = px[lg] / E, pz[lg] / E
+        x0, x1 = np.percentile(xs, [1, 99]); z1 = np.percentile(zs, 99)
+        LOGO = dict(XC=(x0 + x1) / 2, ZTOPO=z1, LARG=(x1 - x0))
+        print(f"logo na textura: centro x {LOGO['XC']:.1f}, topo z {z1:.1f}, largura {LOGO['LARG']:.1f} mm")
+    perm[peito, 2] = False      # letras da textura viram branco; o vetorial entra por cima
+    d[~perm[:, TL]] = 1e9
+    rot = TL[d.argmin(1)]
+else:
+  melhor = np.full(len(si), -1.0)
+  for nome in vistas:
     rgb, ok = amostra(nome, horiz[nome], pz)
     d = np.linalg.norm(rgb[:, None, :] - PAL[None], axis=2)
     d[~perm[:, PLAB]] = 1e9
@@ -237,6 +272,11 @@ NOMES = {1: "cabeca", 2: "tronco", 3: "braco_d", 4: "braco_e", 5: "perna_d", 6: 
 # o braço imprime com a bola do ombro para cima: o "teto" da cavidade do pulso é essa direção
 for nm in "de":
     JUNTAS[f"pulso_{nm}"]["teto"] = JUNTAS[f"ombro_{nm}"]["dir"]
+for k in range(1, 9):  # cada peça fica só com o pedaço maior (lascas soltas do corte viram vão)
+    lab, nl = nd.label(peca == k)
+    if nl > 1:
+        tam = nd.sum(np.ones_like(lab), lab, range(1, nl + 1))
+        peca[(lab > 0) & (lab != np.argmax(tam) + 1)] = 0
 for k in range(1, 9):
     print(f"  {NOMES[k]:8s} {np.sum(peca == k) * P**3 / 1000:5.1f} cm³  pedaços: {nd.label(peca == k)[1]}")
 
@@ -339,7 +379,8 @@ for k, nome in NOMES.items():
         cor_bola = max(corpos, key=lambda c: corpos[c].volume())
     if k == 2 and 0 in corpos:  # logo FATOR vetorial, 0.8 mm de fundo na frente do peito
         import subprocess
-        subprocess.run(["openscad", "-q", "-o", str(S / "_logo.stl"), "-D", f"E={E}", str(AQUI / "logo.scad")], check=True)
+        subprocess.run(["openscad", "-q", "-o", str(S / "_logo.stl"), "-D", f"XC={LOGO['XC'] * E}", "-D", f"ZTOPO={LOGO['ZTOPO'] * E}", "-D", f"LARG={LOGO['LARG'] * E}",
+                        str(AQUI / "logo.scad")], check=True)
         lg = to_mf(trimesh.load(S / "_logo.stl"))
         (S / "_logo.stl").unlink()
         T = corpos[0] + corpos.get(1, mf.Manifold())
