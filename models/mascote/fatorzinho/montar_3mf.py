@@ -101,6 +101,10 @@ NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
       'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
       'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"')
 I4 = "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"
+SUPORTE = "".join(f'    <metadata key="{k}" value="{v}"/>\n' for k, v in [
+    ("enable_support", "1"), ("support_type", "tree(auto)"), ("support_style", "default"),
+    ("support_on_build_plate_only", "1"), ("support_threshold_angle", "30"),
+    ("brim_type", "outer_only"), ("brim_width", "3")])   # suporte em árvore só da mesa, em cada objeto
 
 
 def grava_3mf(pos, destino):
@@ -137,7 +141,7 @@ def grava_3mf(pos, destino):
         cfg.append(f'''  <object id="{pai}">
     <metadata key="name" value="{p}"/>
     <metadata key="extruder" value="{CORES.index(partes[0][0]) + 1}"/>
-{chr(10).join(part_cfg)}
+{SUPORTE}{chr(10).join(part_cfg)}
   </object>''')
         inst.append(f'''    <model_instance>
       <metadata key="object_id" value="{pai}"/>

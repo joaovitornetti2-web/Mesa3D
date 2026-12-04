@@ -147,6 +147,10 @@ NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
       'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
       'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"')
 I4 = "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"
+SUPORTE = "".join(f'    <metadata key="{k}" value="{v}"/>\n' for k, v in [
+    ("enable_support", "1"), ("support_type", "tree(auto)"), ("support_style", "default"),
+    ("support_on_build_plate_only", "1"), ("support_threshold_angle", "30"),
+    ("brim_type", "outer_only"), ("brim_width", "3")])   # suporte em árvore só da mesa, em cada objeto
 u = lambda: str(uuid.uuid4())  # noqa: E731
 arq, res, build, cfg, inst, rels = {}, [], [], [], [], []
 prox, ident = 1, 100
@@ -166,7 +170,7 @@ for n_obj, (p, d) in enumerate(PECAS.items(), start=1):
     rels.append(f'<Relationship Target="/3D/Objects/object_{n_obj}.model" Id="rel-{n_obj}" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>')
     res.append(f'<object id="{pai}" p:UUID="{u()}" type="model"><components>\n' + "\n".join(comp) + "\n</components></object>")
     cfg.append(f'  <object id="{pai}">\n    <metadata key="name" value="{p}"/>\n    <metadata key="extruder" value="{CORES.index(d["partes"][0][0]) + 1}"/>\n'
-               + "\n".join(part_cfg) + "\n  </object>")
+               + SUPORTE + "\n".join(part_cfg) + "\n  </object>")
     for i, (_, a, tx, ty) in enumerate([q for q in melhor if q[0] == p]):
         cs, sn = np.cos(np.radians(a)), np.sin(np.radians(a))
         build.append(f'<item objectid="{pai}" p:UUID="{u()}" transform="{cs:.6f} {sn:.6f} 0 {-sn:.6f} {cs:.6f} 0 0 0 1 {tx:.3f} {ty:.3f} 0" printable="1"/>')
