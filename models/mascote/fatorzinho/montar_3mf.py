@@ -6,6 +6,7 @@
   cada parte já com o filamento 1-4 do AMS) e fatorzinho_teste_1cor.stl (mesa inteira, 1 cor);
 - gera as prévias PNG.
 """
+import json
 import subprocess
 import uuid
 import zipfile
@@ -20,6 +21,7 @@ S = (AQUI / sys.argv[1]) if len(sys.argv) > 1 else AQUI / "saida"
 ORDEM = ["cabeca", "tronco", "manga_d", "manga_e", "braco_d", "braco_e", "mao_d", "mao_e", "perna_d", "perna_e"]
 PECAS = [p for p in ORDEM if any((S / "partes").glob(f"{p}_*.stl"))]
 CORES = ["branco", "azul", "pele", "marrom"]          # filamento 1, 2, 3, 4
+HEX = {"branco": "#FFFFFF", "azul": "#1B3A6B", "pele": "#F2C8A0", "marrom": "#4A2A1E"}
 HEX = {"branco": "#F4F4F4", "azul": "#1F3A7A", "pele": "#F2C9A0", "marrom": "#4A2C1D"}
 RGB = {"branco": [0.96, 0.96, 0.96], "azul": [0.12, 0.23, 0.48], "pele": [0.95, 0.79, 0.63], "marrom": [0.29, 0.17, 0.11]}
 MESA, MARGEM, ESPACO = 256.0, 8.0, 6.0
@@ -157,6 +159,21 @@ def grava_3mf(pos, destino):
         '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "\n".join(cfg) +
         '\n  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="plater_name" value="Fatorzinho"/>\n'
         '    <metadata key="locked" value="false"/>\n' + "\n".join(inst) + "\n  </plate>\n</config>\n")
+    # lista de filamentos do projeto: sem ela o Bambu Studio abre com 1 filamento e pinta tudo de branco
+    n_f = len(CORES)
+    arquivos["Metadata/project_settings.config"] = json.dumps({
+        "from": "project", "name": "project_settings", "version": "01.09.00.70",
+        "printer_settings_id": "Bambu Lab A1 0.4 nozzle", "printer_model": "Bambu Lab A1",
+        "nozzle_diameter": ["0.4"], "print_settings_id": "0.12mm Fine @BBL A1", "layer_height": "0.12",
+        "filament_colour": [HEX[c] for c in CORES],
+        "filament_type": ["PLA"] * n_f,
+        "filament_settings_id": ["Bambu PLA Basic @BBL A1"] * n_f,
+        "filament_ids": ["GFA00"] * n_f,
+        "filament_vendor": ["Bambu Lab"] * n_f,
+        "default_filament_profile": ["Bambu PLA Basic @BBL A1"],
+        "brim_type": "outer_only", "brim_width": "3", "sparse_infill_density": "15%",
+        "enable_support": "1", "support_type": "tree(auto)", "support_on_build_plate_only": "1",
+    }, indent=4)
     arquivos["[Content_Types].xml"] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
         ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
@@ -168,7 +185,7 @@ def grava_3mf(pos, destino):
         '</Relationships>\n')
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
         for nome in ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels"] + \
-                [k for k in arquivos if k.startswith("3D/Objects")] + ["Metadata/model_settings.config"]:
+                [k for k in arquivos if k.startswith("3D/Objects")] + ["Metadata/model_settings.config", "Metadata/project_settings.config"]:
             z.writestr(nome, arquivos[nome])
     # relê para conferir
     cena = trimesh.load(destino)
