@@ -1,0 +1,43 @@
+# Fatorzinho – mascote articulado da FATOR
+
+![vistas](saida/fatorzinho_vistas.png)
+
+Boneco de **100 mm** (parâmetro `ALTURA` no `.scad`) em 8 peças, unidas por juntas de bola com encaixe de pressão:
+
+| Junta | Movimento |
+|---|---|
+| Pescoço (bola 10 mm) | cabeça gira 360° e inclina |
+| Ombros (bola 8 mm) | manga gira 360° e levanta/abaixa |
+| Manga → antebraço+mão (bola 7 mm) | mão gira 360° e inclina |
+| Quadril (bola 9 mm) | perna gira e vai para frente/trás (~25°) |
+
+As bolas têm fendas em cruz: elas fecham um pouco ao entrar e depois seguram a pose.
+
+## Arquivos (`saida/`)
+| Arquivo | Para quê |
+|---|---|
+| `fatorzinho_teste_1cor.stl` | **teste**: as 8 peças já deitadas na mesa, numa cor só |
+| `teste_1cor/<peça>_todas.stl` | as mesmas peças, uma por arquivo |
+| `fatorzinho_colorido.3mf` | **final**: 8 objetos, cada um com as partes de cor já ligadas ao filamento do AMS |
+| `partes/<peça>_<cor>.stl` | reserva: se o 3MF não abrir com as cores, importe as cores de uma peça juntas e responda "Sim" para "carregar como um objeto com várias partes" |
+
+## Cores (AMS lite)
+| Filamento | Cor | Onde |
+|---|---|---|
+| 1 | branco | camisa, mangas, tênis, olhos |
+| 2 | azul-marinho | bermuda, calça, gola, logo FATOR, punhos, faixa do tênis |
+| 3 | pele (bege) | rosto, pescoço, mãos |
+| 4 | marrom-escuro | cabelo, íris, sobrancelhas, boca (preto também funciona) |
+
+## Impressão
+- PLA, camada 0.12 (cabeça/rosto) ou 0.16, 15% de preenchimento, **sem suporte**: todas as peças já vêm na posição certa (bolas para cima, faces planas na mesa).
+- Use borda (brim) de 3 mm: as peças são pequenas e altas.
+- Peso total ~34 g + purga das trocas de cor.
+- Montagem: encaixe primeiro as mãos nas mangas, depois mangas e pernas no tronco, e por último a cabeça. Empurre reto, com firmeza.
+
+## Ainda não testado (é a 1ª versão)
+- Folga das juntas (`INTERF = 0.35`, `FOLGA_BOLA = 0`) não está calibrada. Imprima o STL de teste primeiro:
+  se não encaixar ou quebrar a bola, mude `INTERF` para 0.25; se ficar frouxo, use 0.45 ou `FOLGA_BOLA = -0.1`.
+- O 3MF colorido foi escrito no formato de projeto do Bambu Studio, mas não deu para abrir no Bambu Studio aqui. Confira as cores antes de fatiar.
+
+Para mudar algo: edite o topo de `fatorzinho.scad` e rode `./build.sh` (precisa de OpenSCAD e Python com trimesh).
