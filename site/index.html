@@ -496,14 +496,12 @@ const PRODUTOS = [
   },
   {
     id: "agentes", categoria: "miniaturas",
-    nome: "Agentes e criaturas", selo: "5 miniaturas", unidade: "cada miniatura",
-    desc: "A ocultista com grimório e velas no círculo de ritual, o combatente com facão e espingarda, o especialista com lanterna e câmera, e duas ameaças para o mestre: a criatura de sangue e a criatura das sombras, um vulto de capa rasgada com garras.",
-    medidas: [["Escala", "28 a 32 mm"], ["Base", "redonda, 25 mm (ocultista: 40 mm)"], ["Acabamento", "uma cor, sem pintura"]],
+    nome: "Criaturas do Outro Lado", selo: "2 miniaturas", unidade: "cada miniatura",
+    desc: "Duas ameaças para o mestre: a criatura de sangue e a criatura das sombras, um vulto de capa rasgada com garras.",
+    medidas: [["Escala", "28 a 32 mm"], ["Base", "redonda, 25 mm"], ["Acabamento", "uma cor, sem pintura"]],
     opcoes: [
       { chave: "personagem", nome: "Miniatura", itens: [
-        { id: "ocultista", nome: "Ocultista" }, { id: "combatente", nome: "Combatente" },
-        { id: "especialista", nome: "Especialista" }, { id: "criatura", nome: "Criatura de sangue" },
-        { id: "sombra", nome: "Criatura das sombras" }] },
+        { id: "criatura", nome: "Criatura de sangue" }, { id: "sombra", nome: "Criatura das sombras" }] },
       { chave: "cor", nome: "Cor", itens: CORES_MINI }],
     img: s => `img/mini_${s.personagem}_${s.cor}.webp`,
     pedido: s => `miniatura ${s.nomes.personagem} (cor ${s.nomes.cor})`,
@@ -883,9 +881,35 @@ const GRUPOS = [
   { id: "sensoriais", nome: "Sensoriais", cats: ["sensoriais"], desc: "Para girar, apertar e não largar mais. Vários saem da impressora já montados, sem cola e sem peça solta." },
   { id: "decoracao", nome: "Decoração", cats: ["decoracao"], desc: "Peças com personalidade para a mesa, a estante e a parede." },
   { id: "rpg", nome: "Mesa de RPG", cats: ["torres", "acessorios"], desc: "Torre de dados, caixas, cofre e marcadores para a sessão." },
-  { id: "miniaturas", nome: "Miniaturas", cats: ["miniaturas"], desc: "Escala de 28 a 32 mm, em uma cor só. Pede em branco se quiser pintar." },
+  { id: "miniaturas", nome: "Miniaturas", cats: ["miniaturas"], desc: "Escala de 28 a 32 mm, em uma cor só: as classes de Ordem Paranormal, D&D, Tormenta 20 e a turma de Kids on Bikes, em versão masculina e feminina. Pede em branco se quiser pintar." },
   { id: "plaquinhas", nome: "Plaquinhas", cats: ["plaquinhas"], desc: "Base numa cor e letras em relevo em outra, para a porta, a parede ou a mesa." }
 ];
+// ---------- miniaturas de classe (geradas no Meshy, uma cor, base de 25 mm) ----------
+const SEXOS = [{ id: "m", nome: "Masculina" }, { id: "f", nome: "Feminina" }];
+const MINIS_CLASSE = [
+  { sis: "ordem", nome: "Agentes da Ordem", selo: "3 classes", desc: "Os agentes que investigam o paranormal, cada classe em versão masculina e feminina: o combatente de colete tático com facão e espingarda, o especialista com lanterna, tablet e cinto de ferramentas, e o ocultista de sobretudo com o grimório aceso e a vela de ritual.",
+    classes: [["combatente", "Combatente"], ["especialista", "Especialista"], ["ocultista", "Ocultista"]] },
+  { sis: "dnd", nome: "Heróis de D&D", selo: "12 classes", desc: "As 12 classes de Dungeons & Dragons, cada uma em versão masculina e feminina, com a arma e o equipamento da classe: do bárbaro de machado ao mago de cajado.",
+    classes: [["barbaro", "Bárbaro"], ["bardo", "Bardo"], ["bruxo", "Bruxo"], ["clerigo", "Clérigo"], ["druida", "Druida"], ["feiticeiro", "Feiticeiro"], ["guerreiro", "Guerreiro"], ["ladino", "Ladino"], ["mago", "Mago"], ["monge", "Monge"], ["paladino", "Paladino"], ["patrulheiro", "Patrulheiro"]] },
+  { sis: "tormenta", nome: "Heróis de Tormenta 20", selo: "14 classes", desc: "As 14 classes de Tormenta 20, cada uma em versão masculina e feminina: do arcanista com o tomo flutuando ao bucaneiro de pistola e sabre, passando pelo inventor de manopla mecânica.",
+    classes: [["arcanista", "Arcanista"], ["barbaro", "Bárbaro"], ["bardo", "Bardo"], ["bucaneiro", "Bucaneiro"], ["cacador", "Caçador"], ["cavaleiro", "Cavaleiro"], ["clerigo", "Clérigo"], ["druida", "Druida"], ["guerreiro", "Guerreiro"], ["inventor", "Inventor"], ["ladino", "Ladino"], ["lutador", "Lutador"], ["nobre", "Nobre"], ["paladino", "Paladino"]] },
+  { sis: "kids", nome: "Turma de Kids on Bikes", selo: "4 personagens", desc: "A turma dos anos 80 que sai de bicicleta atrás do mistério: o gênio da matemática de óculos e walkie-talkie, a aventureira de bandana e taco de beisebol, o popular de jaqueta e skate e a excêntrica de moletom com a câmera e um cristal estranho.",
+    classes: [["genio_m", "Gênio da matemática"], ["aventureira_f", "Aventureira"], ["popular_m", "Popular"], ["excentrica_f", "Excêntrica"]], semSexo: true },
+];
+MINIS_CLASSE.forEach(m => {
+  const opcoes = [{ chave: "classe", nome: m.semSexo ? "Personagem" : "Classe", itens: m.classes.map(([id, nome]) => ({ id, nome })) }];
+  if (!m.semSexo) opcoes.push({ chave: "sexo", nome: "Versão", itens: SEXOS });
+  opcoes.push({ chave: "cor", nome: "Cor", itens: CORES_MINI });
+  PRODUTOS.push({
+    id: "mini-" + m.sis, categoria: "miniaturas", nome: m.nome, selo: m.selo, unidade: "cada miniatura", desc: m.desc,
+    medidas: [["Escala", "28 a 32 mm (cerca de 40 mm com a base)"], ["Base", "redonda, 25 mm"], ["Acabamento", "uma cor, sem pintura"]],
+    opcoes,
+    img: s => `img/mini_${m.sis}_${s.classe}${m.semSexo ? "" : "_" + s.sexo}_${s.cor}.webp`,
+    pedido: s => `miniatura ${m.nome}: ${s.nomes.classe}${m.semSexo ? "" : " " + s.nomes.sexo.toLowerCase()} (cor ${s.nomes.cor})`,
+    alt: s => `Miniatura ${s.nomes.classe.toLowerCase()}${m.semSexo ? "" : " " + s.nomes.sexo.toLowerCase()} em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  });
+});
 // COLECOES-JS
 const COLECOES = [
 {"id": "masmorra-torre_dragao", "categoria": "col-masmorra", "nome": "Torre do Dragão", "selo": "Coleção nova", "unidade": "torre e bandeja", "desc": "Torre de dados redonda de pedra com um dragão enrolado em espiral da base ao topo; a cabeça apoia nas ameias, de boca aberta sobre a entrada. Por dentro, três rampas alternadas embaralham o dado, que sai pelo portão em arco para a bandeja (peça separada, com rebaixo onde a torre assenta). Torre: Ø 76 × 168 mm; bandeja 150 × 125 × 20 mm; dado máximo d20 de 26 mm.", "medidas": [["Tamanho", "148 × 168 × 192 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_torre_dragao_", "preco": 149.9},
