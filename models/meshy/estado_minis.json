@@ -1,0 +1,312 @@
+{
+ "ordem/combatente_m": {
+  "preview": "01a2446a-c23e-77bc-b655-cbdc0f2fd120",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "ordem/especialista_f": {
+  "preview": "01a2446c-8eb7-76b3-825e-12594aa58d61",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "ordem/especialista_m": {
+  "preview": "01a2446c-8ebf-73a1-a728-9148d1bd81b9",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "ordem/combatente_f": {
+  "preview": "01a2446c-8ecf-7511-a6df-816c732f0a0e",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "ordem/ocultista_m": {
+  "preview": "01a2446c-a528-7273-99d4-0dea2afbd07a",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "ordem/ocultista_f": {
+  "preview": "01a2446d-8aa3-708f-847c-02d3b39899a6",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/barbaro_f": {
+  "preview": "01a2446d-8c73-70ec-bbc3-10675c685236",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/barbaro_m": {
+  "preview": "01a2446d-8c30-7051-be71-a605a57282af",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/bardo_m": {
+  "preview": "01a2446d-a095-7616-8aae-a6dadf2fb64c",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/bardo_f": {
+  "preview": "01a2446e-7247-7451-a1d0-573c1d28ccd5",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/bruxo_m": {
+  "preview": "01a2446e-c63b-71b2-9108-7b440d9ed1ad",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/bruxo_f": {
+  "preview": "01a2446e-c68d-7304-a939-5825e2dc5f0e",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/clerigo_m": {
+  "preview": "01a2446e-c703-7153-bb74-147b5be7f8e0",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/clerigo_f": {
+  "preview": "01a2446f-2a79-75db-a01c-bc30d54504c4",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/feiticeiro_m": {
+  "preview": "01a2446f-c165-74a6-b7e0-315adb66ee1e",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/druida_f": {
+  "preview": "01a2446f-c13f-75f4-a7a2-4a74eb7d48ef",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/druida_m": {
+  "preview": "01a2446f-c0be-764f-9098-f29d1261748b",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/feiticeiro_f": {
+  "preview": "01a24470-1661-7204-96d7-5bd2c16a24d8",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/guerreiro_m": {
+  "preview": "01a24470-aeaa-775c-bfaf-64f5f08f4729",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/ladino_m": {
+  "preview": "01a24470-ae8b-777c-a05e-208d9711c009",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/guerreiro_f": {
+  "preview": "01a24470-aeb3-70e8-9f04-c2e04af78e9d",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/ladino_f": {
+  "preview": "01a24470-e919-740b-9d25-9dd44f4f06ec",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/mago_m": {
+  "preview": "01a24471-a0eb-74a0-8931-bad700612d98",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/mago_f": {
+  "preview": "01a24471-a0e3-7474-922d-436293a752c2",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/monge_m": {
+  "preview": "01a24471-a0db-7673-b39b-14b34c037d98",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/monge_f": {
+  "preview": "01a24471-c104-7523-9397-d0154879ba37",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/paladino_m": {
+  "preview": "01a24472-76cc-74c5-9b2c-e61275440dce",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/patrulheiro_m": {
+  "preview": "01a24472-98dc-76c7-8049-5a6342f6e808",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/paladino_f": {
+  "preview": "01a24472-9888-7022-8f7e-18a33059f510",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "dnd/patrulheiro_f": {
+  "preview": "01a24472-a298-7370-bf4d-b4663b01989d",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/arcanista_m": {
+  "preview": "01a24473-5986-750d-8cd8-638ccf08978a",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/barbaro_m": {
+  "preview": "01a24473-9c5d-7620-b4d7-e6f1ed2a72ca",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/arcanista_f": {
+  "preview": "01a24473-9c67-757e-8a03-b207b9ad6b7f",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/barbaro_f": {
+  "preview": "01a24473-9d43-7347-b8a4-bc571a828ad7",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/bardo_m": {
+  "preview": "01a24474-3bc6-7373-a5af-4d4d7d92bcae",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/bardo_f": {
+  "preview": "01a24474-6dd9-75a8-9654-0596c334e2b0",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/bucaneiro_f": {
+  "preview": "01a24474-ea8c-7489-85c3-bd207b44a0e8",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/bucaneiro_m": {
+  "preview": "01a24474-ea0c-71a8-bbcd-07aeade379a5",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/cacador_m": {
+  "preview": "01a24475-0dec-7618-a1a8-91cda54c0dc8",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/cacador_f": {
+  "preview": "01a24475-588e-707b-823a-a9b1589e26c7",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/cavaleiro_f": {
+  "preview": "01a24475-d291-77c3-833f-4dcd09a1d4e6",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/cavaleiro_m": {
+  "preview": "01a24475-d2a3-7415-bebe-09420c2d1bd0",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/clerigo_f": {
+  "preview": "01a24476-5cf4-76a8-991c-1bb78947e78c",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/clerigo_m": {
+  "preview": "01a24476-5c45-739a-9447-9757a4930696",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/druida_f": {
+  "preview": "01a24476-dc65-7185-884b-df4acfaaddc8",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/druida_m": {
+  "preview": "01a24476-dbe6-765a-b700-8a499f405602",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/guerreiro_f": {
+  "preview": "01a24477-590f-7150-b8e2-b468e8f42af9",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/guerreiro_m": {
+  "preview": "01a24477-590a-71ac-ae58-5d5c1d325b47",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/inventor_m": {
+  "preview": "01a24477-f85e-767e-ae42-868a6b94ab07",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/inventor_f": {
+  "preview": "01a24477-f904-77ce-ace8-0e0e8b004ae4",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/ladino_m": {
+  "preview": "01a24478-3e5e-7543-a2a2-c88886a87a47",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/ladino_f": {
+  "preview": "01a24478-4b52-7484-81cc-a7f18185d6b6",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/lutador_m": {
+  "preview": "01a24478-bc3e-762e-9d19-bbbc9737d3f0",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/lutador_f": {
+  "preview": "01a24478-cad8-733b-828c-e33c60e5bf1f",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/nobre_m": {
+  "preview": "01a24479-07a3-764e-b90b-9ce163b06eb3",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/nobre_f": {
+  "preview": "01a24479-1fa0-709d-a815-d72d111a5b53",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/paladino_m": {
+  "preview": "01a24479-8719-70d9-b154-79a5905f746d",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "tormenta/paladino_f": {
+  "preview": "01a24479-99fc-703f-ab51-39f94cd8f428",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "kids/genio_m": {
+  "preview": "01a24479-e343-7496-a724-9a17b8ee71d0",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "kids/aventureira_f": {
+  "preview": "01a2447a-01e6-7197-b9df-828dd6e15bcf",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "kids/popular_m": {
+  "preview": "01a2447a-56b6-72ba-a669-55e622680f65",
+  "preview_cr": 20,
+  "pronto": true
+ },
+ "kids/excentrica_f": {
+  "preview": "01a2447a-712f-76e8-a5b9-af6cd23a505e",
+  "preview_cr": 20,
+  "pronto": true
+ }
+}
