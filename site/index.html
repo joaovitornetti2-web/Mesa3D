@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ateliê do Mestre</title>
+<meta name="description" content="Ateliê do Mestre: criaturinhas, brinquedos sensoriais, decoração e peças de RPG impressas em 3D sob encomenda, com desenho próprio. Do arquivo à sua mesa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2321172e'/%3E%3CclipPath id='h'%3E%3Cpath d='M32 6 54 19v26L32 58 10 45V19Z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23h)' fill='%23ffcf3f'%3E%3Crect y='6' width='64' height='4'/%3E%3Crect y='12' width='64' height='4'/%3E%3Crect y='18' width='64' height='4'/%3E%3Crect y='24' width='64' height='4'/%3E%3Crect y='30' width='64' height='4'/%3E%3Crect y='36' width='64' height='4'/%3E%3Crect y='42' width='64' height='4'/%3E%3Crect y='48' width='64' height='4'/%3E%3Crect y='54' width='64' height='4'/%3E%3C/g%3E%3Cpath d='M32 19 43 39H21Z' fill='%23fff6e8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>
+/* Ateliê do Mestre — papel creme com tinta roxo-escura, amarelo de marca-texto, d20 de camadas,
+   Fredoka nos títulos e Nunito no texto. Faixas em roxo-escuro no topo da loja e no rodapé.
+   Loja em grade enxuta: a ficha completa de cada peça abre ao clicar. */
+:root {
+  --papel: #f4ecdf;
+  --papel-2: #ebe0cd;
+  --cartao: #fbf7f0;
+  --tinta: #21172e;
+  --tinta-2: #5b4e68;
+  --linha: rgba(33, 23, 46, .16);
+  --amarelo: #ffcf3f;
+  --amarelo-2: #f2b705;
+  --ameixa: #21172e;
+  --creme: #fff6e8;
+  --preto: #1a1a1a; --branco: #ece9e2; --vermelho: #c0141c; --laranja: #f26b1d; --rosa: #f28bb0;
+  --raio: 14px;
+  --sombra-btn: 0 3px 0 var(--tinta);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topo-h, 64px) + 8px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font: 400 1rem/1.6 "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 28px; } }
+.marca { background: linear-gradient(transparent 58%, var(--amarelo) 58%, var(--amarelo) 90%, transparent 90%); padding: 0 .08em; }
+.nw { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* botões: pílula com sombra de brinquedo */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  font: 700 1rem/1 "Nunito", sans-serif; text-decoration: none; cursor: pointer;
+  padding: .85em 1.35em; border-radius: 999px; border: 2px solid var(--tinta);
+  background: var(--amarelo); color: var(--tinta); box-shadow: var(--sombra-btn);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--tinta); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+.btn.claro { background: var(--cartao); }
+.btn.escuro { background: var(--tinta); color: var(--creme); box-shadow: 0 3px 0 var(--amarelo-2); }
+.btn svg { width: 1.15em; height: 1.15em; }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+/* topo */
+.topo { position: sticky; top: 0; z-index: 30; background: rgba(244, 236, 223, .94); backdrop-filter: blur(6px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.topo.rolou { border-bottom-color: var(--linha); }
+.faixa-maker { background: #1f1633; color: #fff6e8; font-size: .9rem; line-height: 1.35; text-align: center; padding: 7px 16px; }
+.faixa-maker a { color: #ffcf3f; font-weight: 800; text-underline-offset: 2px; }
+.faixa-maker a:hover { color: #fff6e8; }
+@media (max-width: 600px) { .faixa-maker { font-size: .78rem; padding: 6px 10px; } }
+.topo .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 1.2rem/1 "Fredoka", sans-serif; white-space: nowrap; }
+.logo svg { width: 34px; height: 34px; }
+.logo .d20 { fill: var(--tinta); }
+.topo nav { display: none; gap: 22px; margin-left: auto; font-weight: 700; }
+.topo nav a { text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+.topo nav a:hover { border-bottom-color: var(--amarelo-2); }
+.topo .btn { margin-left: auto; padding: .6em 1em; font-size: .95rem; }
+@media (min-width: 900px) { .topo nav { display: flex; } .topo .btn { margin-left: 8px; } }
+
+/* abertura */
+.abertura { padding: 28px 0 8px; }
+.abertura .wrap { display: grid; gap: 22px; align-items: center; }
+.abertura .rotulo { font-weight: 800; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
+.abertura h1 { font-size: clamp(2.6rem, 9vw, 5.2rem); margin: 10px 0 14px; font-weight: 700; }
+.abertura p.lede { font-size: 1.12rem; max-width: 34em; margin: 0 0 22px; color: var(--tinta-2); }
+.abertura p.lede b { color: var(--tinta); }
+.abertura .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.foto-abertura { margin: 0; position: relative; border-radius: 22px; overflow: hidden; background: var(--papel-2); aspect-ratio: 5 / 6; }
+.foto-abertura img { width: 100%; height: 100%; object-fit: cover; }
+.foto-abertura figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--cartao); border: 1.5px solid var(--tinta); border-radius: 10px; padding: 6px 10px; font-size: .85rem; font-weight: 700; max-width: calc(100% - 24px); }
+@media (min-width: 900px) {
+  .abertura { padding: 44px 0 16px; }
+  .abertura .wrap { grid-template-columns: 1fr 1.25fr; gap: 40px; }
+  .foto-abertura { aspect-ratio: 16 / 10; }
+}
+.abertura .wrap.faixa-cores { display: block; }
+.cores-atelie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 26px 0 0; padding: 14px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); font-size: .92rem; }
+.cores-atelie strong { font-weight: 800; }
+.cores-atelie span { display: inline-flex; align-items: center; gap: 7px; }
+.cores-atelie i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--tinta); display: inline-block; }
+
+/* loja */
+.loja { padding: 40px 0 20px; }
+.loja-cabeca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 8px; }
+.loja-cabeca h2 { font-size: clamp(2rem, 5vw, 2.8rem); }
+.loja-cabeca p { margin: 0; color: var(--tinta-2); max-width: 30em; }
+.filtros-caixa { position: sticky; top: var(--topo-h, 64px); z-index: 20; background: var(--papel); margin: 0 -16px; border-bottom: 1px solid var(--linha); }
+.filtros { padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.filtros-seta { position: absolute; top: 0; bottom: 0; width: 72px; display: flex; align-items: center; border: 0; padding: 0 8px; cursor: pointer; z-index: 1; color: var(--tinta); font: 900 1.7rem/1 system-ui, sans-serif; }
+.filtros-seta[hidden] { display: none; }
+.filtros-seta.esq { left: 0; justify-content: flex-start; background: linear-gradient(90deg, var(--papel) 60%, transparent); }
+.filtros-seta.dir { right: 0; justify-content: flex-end; background: linear-gradient(270deg, var(--papel) 60%, transparent); }
+.filtros-seta span { display: grid; place-items: center; width: 36px; height: 36px; padding-bottom: 3px; box-sizing: border-box; border-radius: 50%; background: var(--amarelo); box-shadow: 0 2px 0 var(--tinta); }
+.filtros-seta:hover span { filter: brightness(1.05); transform: translateY(-1px); }
+.filtros::-webkit-scrollbar { display: none; }
+.filtros button {
+  flex: none; font: 700 .95rem/1 "Nunito", sans-serif; color: var(--tinta-2); background: none; border: 0; cursor: pointer;
+  padding: 10px 10px; border-radius: 8px; white-space: nowrap;
+}
+.filtros button small { font-weight: 600; opacity: .7; margin-left: 4px; }
+.filtros button[aria-pressed="true"] { color: var(--tinta); background: var(--amarelo); }
+.filtros button:hover:not([aria-pressed="true"]) { color: var(--tinta); background: var(--papel-2); }
+@media (min-width: 720px) { .filtros-caixa { margin: 0 -28px; } .filtros { padding: 10px 28px; } }
+
+.grupo { padding-top: 30px; scroll-margin-top: calc(var(--topo-h, 64px) + 66px); }
+.grupo[hidden] { display: none; }
+.grupo-cabeca { display: grid; gap: 4px; margin-bottom: 16px; }
+.grupo-cabeca h3 { font-size: 1.55rem; }
+.grupo-cabeca p { margin: 0; color: var(--tinta-2); max-width: 46em; }
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+@media (min-width: 720px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 22px; } }
+@media (min-width: 1040px) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.peca { display: block; text-decoration: none; color: inherit; background: none; border: 0; padding: 0; text-align: left; font: inherit; cursor: pointer; }
+.peca .img { position: relative; aspect-ratio: 4 / 5; border-radius: var(--raio); overflow: hidden; background: var(--papel-2); }
+.peca .img img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 80%; transform: scale(1.14); transition: transform .35s ease; }
+.peca:hover .img img { transform: scale(1.19); }
+.peca .tag { position: absolute; top: 10px; left: 10px; background: var(--cartao); border: 1.5px solid var(--tinta); border-radius: 8px; padding: 3px 8px; font-size: .75rem; font-weight: 800; }
+.peca .info { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; align-items: baseline; }
+.peca h4 { margin: 0; font: 600 1.05rem/1.2 "Fredoka", sans-serif; }
+.peca .valor { font-weight: 800; white-space: nowrap; }
+.peca .linha2 { margin: 3px 0 0; font-size: .88rem; color: var(--tinta-2); line-height: 1.35; }
+.peca .bolas { display: flex; gap: 5px; margin-top: 8px; }
+.bola { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--tinta); display: inline-block; flex: none; }
+@media (max-width: 420px) { .peca h4 { font-size: .98rem; } .peca .linha2 { display: none; } }
+
+/* ficha (janela) */
+dialog.ficha { border: 0; padding: 0; margin: auto; width: min(980px, 100%); max-width: 100%; max-height: 100%; background: var(--cartao); color: var(--tinta); border-radius: 20px; overflow: hidden; }
+dialog.ficha::backdrop { background: rgba(33, 23, 46, .55); }
+.ficha-in { display: grid; max-height: 92vh; overflow: auto; }
+.ficha .foto { background: var(--papel-2); aspect-ratio: 1 / 1; position: relative; }
+.ficha .foto img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 80%; transform: scale(1.1); transition: opacity .2s; }
+.ficha .foto img.trocando { opacity: .35; }
+.ficha .texto { padding: 22px 20px 24px; display: grid; gap: 14px; align-content: start; }
+.ficha .sobre { font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-2); }
+.ficha h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+.ficha .fala { margin: 0; font-style: italic; font-weight: 600; font-size: 1.05rem; }
+.ficha .fala::before { content: "“"; } .ficha .fala::after { content: "”"; }
+.ficha p { margin: 0; }
+.ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: .93rem; padding: 12px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.ficha dt { color: var(--tinta-2); } .ficha dd { margin: 0; font-weight: 700; }
+.ficha fieldset { border: 0; padding: 0; margin: 0; }
+.ficha legend { font-weight: 800; font-size: .9rem; margin-bottom: 8px; padding: 0; }
+.ficha legend b { font-weight: 600; color: var(--tinta-2); }
+.ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops label { cursor: pointer; }
+.ops input { position: absolute; opacity: 0; pointer-events: none; }
+.ops span { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1.5px solid var(--linha); border-radius: 10px; font-size: .9rem; font-weight: 700; background: var(--papel); }
+.ops input:checked + span { border-color: var(--tinta); background: var(--amarelo); }
+.ops input:focus-visible + span { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.ficha .comprar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.ficha .preco { font: 700 1.6rem/1 "Fredoka", sans-serif; }
+.ficha .preco small { display: block; font: 600 .8rem/1.4 "Nunito", sans-serif; color: var(--tinta-2); margin-top: 4px; }
+.ficha .dica { font-size: .85rem; color: var(--tinta-2); }
+.fechar { position: absolute; top: 12px; right: 12px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--tinta); background: var(--cartao); cursor: pointer; font-size: 1.4rem; line-height: 1; color: var(--tinta); }
+@media (min-width: 820px) {
+  .ficha-in { grid-template-columns: 1.05fr 1fr; }
+  .ficha .foto { aspect-ratio: auto; min-height: 100%; }
+  .ficha .texto { padding: 34px 32px; }
+}
+@media (max-width: 819px) { dialog.ficha { border-radius: 18px 18px 0 0; margin: auto 0 0; width: 100%; max-height: 94vh; } .ficha-in { max-height: 94vh; } }
+
+/* vídeos */
+.giros { padding: 50px 0 10px; }
+.giros h2 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); margin-bottom: 6px; }
+.giros > .wrap > p { margin: 0 0 18px; color: var(--tinta-2); }
+.fita { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.fita figure { flex: none; width: min(62vw, 250px); margin: 0; scroll-snap-align: start; }
+.fita .tela { border-radius: var(--raio); overflow: hidden; background: #cfc5b6; aspect-ratio: 9 / 16; }
+.fita video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.22); transform-origin: 50% 82%; }
+.fita figcaption { font-weight: 700; font-size: .92rem; margin-top: 8px; }
+
+/* faixa escura: seu .STL / personalizado */
+.faixa { background: var(--ameixa); color: var(--creme); margin-top: 50px; padding: 54px 0; }
+.faixa h2 { font-size: clamp(2rem, 5vw, 2.9rem); max-width: 14em; }
+.faixa h2 .marca { color: var(--tinta); background: var(--amarelo); padding: 0 .14em; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.faixa .lede { color: #d9cfe6; max-width: 38em; margin: 12px 0 30px; font-size: 1.08rem; }
+.planos { display: grid; gap: 0; border-top: 1px solid rgba(255, 246, 232, .2); }
+.plano { display: grid; gap: 8px 30px; padding: 22px 0; border-bottom: 1px solid rgba(255, 246, 232, .2); }
+.plano .n { font: 700 1rem/1 "Fredoka", sans-serif; color: var(--amarelo); }
+.plano h3 { font-size: 1.35rem; }
+.plano p { margin: 0; color: #d9cfe6; }
+.plano p b { color: var(--creme); }
+.plano .valor { font-size: .9rem; color: var(--amarelo); font-weight: 700; }
+.plano .btn { justify-self: start; margin-top: 6px; }
+@media (min-width: 820px) { .plano { grid-template-columns: 50px 1fr 1.4fr auto; align-items: center; } .plano .btn { margin: 0; } .plano .bloco { display: grid; gap: 6px; } }
+
+/* como funciona */
+.passos-sec { padding: 54px 0 10px; }
+.passos-sec h2 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); margin-bottom: 20px; }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: p; }
+.passos li { counter-increment: p; display: grid; grid-template-columns: 46px 1fr; gap: 2px 14px; }
+.passos li::before { content: counter(p); grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--tinta); display: grid; place-items: center; font: 700 1.25rem/1 "Fredoka", sans-serif; background: var(--cartao); }
+.passos strong { font-size: 1.08rem; padding-top: 4px; }
+.passos span { color: var(--tinta-2); }
+@media (min-width: 820px) { .passos { grid-template-columns: repeat(4, 1fr); gap: 24px; } .passos li { grid-template-columns: 1fr; } .passos li::before { grid-row: auto; margin-bottom: 10px; } }
+
+/* dúvidas */
+.duvidas { padding: 54px 0 10px; }
+.duvidas .wrap { display: grid; gap: 18px; }
+.duvidas h2 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); }
+.duvidas details { border-bottom: 1px solid var(--linha); padding: 4px 0; }
+.duvidas summary { cursor: pointer; font-weight: 800; font-size: 1.05rem; padding: 12px 30px 12px 0; list-style: none; position: relative; }
+.duvidas summary::-webkit-details-marker { display: none; }
+.duvidas summary::after { content: "+"; position: absolute; right: 4px; top: 8px; font: 600 1.5rem/1 "Fredoka", sans-serif; }
+.duvidas details[open] summary::after { content: "–"; }
+.duvidas details p { margin: 0 0 14px; color: var(--tinta-2); max-width: 46em; }
+@media (min-width: 900px) { .duvidas .wrap { grid-template-columns: 1fr 2fr; gap: 40px; } }
+
+/* rodapé */
+footer { background: var(--ameixa); color: var(--creme); margin-top: 60px; padding: 50px 0 34px; }
+footer .wrap { display: grid; gap: 26px; }
+footer h2 { font-size: clamp(2rem, 6vw, 3.2rem); }
+footer p { margin: 6px 0 0; color: #d9cfe6; }
+footer a { color: var(--creme); }
+footer .linha-final { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding-top: 22px; border-top: 1px solid rgba(255, 246, 232, .2); font-size: .88rem; color: #bfb3cc; }
+footer .logo .d20 { fill: var(--creme); }
+@media (min-width: 820px) { footer .chamada { display: flex; justify-content: space-between; align-items: end; gap: 30px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .peca .img img, .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="faixa-maker">Não achou o que queria? Procure no <a href="https://makerworld.com/pt/3d-models" target="_blank" rel="noopener">MakerWorld</a> e <a class="js-whats" data-msg="Oi! Achei este modelo no MakerWorld e queria que o Ateliê do Mestre imprimisse: " href="#contato">me mande o link</a></div>
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Ateliê do Mestre, início"><svg viewBox="0 0 64 64" aria-hidden="true" data-logo></svg><span>Ateliê do Mestre</span></a>
+    <nav aria-label="Principal">
+      <a href="#loja">Loja</a>
+      <a href="#g-masmorra">Coleções</a>
+      <a href="#giros">Vídeos</a>
+      <a href="#seu-stl">Seu .STL</a>
+      <a href="#como">Como funciona</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn js-whats" data-msg="Oi! Vi o site do Ateliê do Mestre e quero fazer uma encomenda." href="#contato">WhatsApp</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="abertura">
+    <div class="wrap">
+      <div>
+        <div class="rotulo">Impressão 3D sob encomenda</div>
+        <h1>Do arquivo <span class="marca nw">à sua mesa.</span></h1>
+        <p class="lede">Criaturinhas, brinquedos de mexer, decoração e peças de RPG. <b>Tudo com desenho nosso</b>, impresso uma peça por vez depois do pedido, nas cores do ateliê. Tem um arquivo seu? A gente imprime também.</p>
+        <div class="acoes">
+          <a class="btn" href="#loja">Ver a loja</a>
+          <a class="btn claro" href="#seu-stl">Imprimir meu .STL</a>
+        </div>
+      </div>
+      <figure class="foto-abertura">
+        <picture>
+          <source media="(min-width: 900px)" srcset="img/hero_turma.webp">
+          <img src="img/hero_turma_cel.webp" alt="Monstrinho porta-trecos, Boo o fantasminha, Morceguinho, Gosminha, Caveirinha, Pião Abóbora, chaveiro d20 e dado sensorial juntos numa mesa" fetchpriority="high">
+        </picture>
+        <figcaption>Monstrinho, Boo, Morceguinho, Gosminha, Caveirinha e amigos</figcaption>
+      </figure>
+    </div>
+    <div class="wrap faixa-cores">
+      <div class="cores-atelie" aria-label="Cores de filamento do ateliê">
+        <strong>As cores do ateliê</strong>
+        <span><i style="background:var(--preto)"></i>Preto</span>
+        <span><i style="background:var(--branco)"></i>Branco</span>
+        <span><i style="background:var(--vermelho)"></i>Vermelho</span>
+        <span><i style="background:var(--laranja)"></i>Laranja</span>
+        <span><i style="background:var(--rosa)"></i>Rosa</span>
+        <span>até 4 na mesma peça, direto da impressora</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="loja" id="loja" aria-labelledby="t-loja">
+    <div class="wrap">
+      <div class="loja-cabeca">
+        <h2 id="t-loja">Loja</h2>
+        <p>Toca numa peça para ver as cores, as medidas e pedir pelo WhatsApp.</p>
+      </div>
+      <div class="filtros-caixa">
+        <button type="button" class="filtros-seta esq" id="filtros-esq" aria-label="Ver temas anteriores" hidden><span>‹</span></button>
+        <div class="filtros" role="group" aria-label="Categorias" id="filtros"></div>
+        <button type="button" class="filtros-seta dir" id="filtros-dir" aria-label="Ver mais temas" hidden><span>›</span></button>
+      </div>
+      <div id="vitrine"></div>
+    </div>
+  </section>
+
+  <section class="giros" id="giros" aria-labelledby="t-giros" hidden>
+    <div class="wrap">
+      <h2 id="t-giros">Vê girando</h2>
+      <p>As peças de todos os lados, do jeito que saem da impressora.</p>
+      <div class="fita" id="fita"></div>
+    </div>
+  </section>
+
+  <section class="faixa" id="seu-stl" aria-labelledby="t-stl">
+    <div class="wrap">
+      <h2 id="t-stl">Tem uma ideia ou um arquivo? <span class="marca">Traz pra cá.</span></h2>
+      <p class="lede">Com o .STL pronto, você paga só a impressão. Sem arquivo, a gente modela para você. E qualquer peça da loja sai em branco para pintar ou em outra cor.</p>
+      <div class="planos">
+        <article class="plano">
+          <span class="n">01</span>
+          <h3>Você manda o .STL</h3>
+          <div class="bloco">
+            <p>Manda o .STL ou .3MF pelo WhatsApp e paga <b>só a impressão</b>: material, tempo de máquina e frete. Antes de imprimir, a gente confere o modelo e avisa se precisar de suporte.</p>
+            <span class="valor" id="valor-stl"></span>
+          </div>
+          <a class="btn js-whats" data-msg="Oi! Tenho um arquivo .STL para imprimir no Ateliê do Mestre. Vou mandar o arquivo aqui." href="#contato">Enviar meu .STL</a>
+        </article>
+        <article class="plano">
+          <span class="n">02</span>
+          <h3>A gente cria o modelo</h3>
+          <div class="bloco">
+            <p>Manda a ideia, um desenho ou uma foto. Tem uma <b>taxa de personalização</b> e o 1º projeto inclui uma prévia 3D para você aprovar. Depois dele, <b>cada mudança tem um valor adicional</b>.</p>
+            <span class="valor" id="valor-pers"></span>
+          </div>
+          <a class="btn js-whats" data-msg="Oi! Quero orçar uma peça personalizada no Ateliê do Mestre. A ideia é:" href="#contato">Pedir orçamento</a>
+        </article>
+        <article class="plano">
+          <span class="n">03</span>
+          <h3>Branca para pintar ou na sua cor</h3>
+          <div class="bloco">
+            <p>Qualquer peça sai em <b>filamento branco, pronta para pintar</b>, ou numa combinação de cores fora da loja, com uma <b>pequena taxa de personalização</b>.</p>
+            <span class="valor" id="valor-cor"></span>
+          </div>
+          <a class="btn js-whats" data-msg="Oi! Quero uma peça do Ateliê do Mestre em outra cor (ou branca para pintar). A peça é:" href="#contato">Pedir em outra cor</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="passos-sec" id="como" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como">Como funciona</h2>
+      <ol class="passos">
+        <li><strong>Escolhe a peça e a cor</strong><span>Na loja, ou manda o seu arquivo ou a sua ideia.</span></li>
+        <li><strong>Chama no WhatsApp</strong><span>Valor, prazo e frete a gente combina na conversa. Pagamento por Pix.</span></li>
+        <li><strong>Vai para a impressora</strong><span>Cada peça é impressa depois do pedido. Você recebe uma foto antes do envio.</span></li>
+        <li><strong>Chega na sua mesa</strong><span>Correios para todo o Brasil, ou retirada combinada.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="duvidas" id="duvidas" aria-labelledby="t-duvidas">
+    <div class="wrap">
+      <h2 id="t-duvidas">Dúvidas</h2>
+      <div>
+        <details>
+          <summary>Qual material vocês usam?</summary>
+          <p>PLA, um plástico rígido e leve. Só não deixa a peça no carro ao sol ou perto de fonte de calor: o PLA amolece acima de uns 55 °C.</p>
+        </details>
+        <details>
+          <summary>A peça vem pintada?</summary>
+          <p>Não precisa: as cores vêm do próprio filamento, cada parte impressa na sua cor. Se quiser pintar, a gente imprime em branco, com uma pequena taxa.</p>
+        </details>
+        <details>
+          <summary>As fotos são da peça impressa?</summary>
+          <p>São imagens 3D dos modelos, com as cores de filamento que usamos. A peça impressa tem linhas finas de camada na superfície, normal na impressão 3D. Antes do envio você recebe uma foto da sua.</p>
+        </details>
+        <details>
+          <summary>Quanto custa imprimir o meu .STL?</summary>
+          <p>Depende do tamanho, do tempo de máquina e de quantas cores a peça tem. Manda o arquivo que a gente responde com o valor. Sem taxa de projeto quando o arquivo já vem pronto.</p>
+        </details>
+        <details>
+          <summary>Os brinquedos que saem montados funcionam mesmo?</summary>
+          <p>Sim: a serpente, o anel e o chapéu espiral saem da impressora já articulados. Na primeira vez, é só mexer com cuidado para soltar as partes.</p>
+        </details>
+        <details>
+          <summary>São peças oficiais de algum jogo?</summary>
+          <p>Não. Tudo é desenho próprio, sem logos, símbolos ou personagens oficiais de jogo, série ou canal.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-nome">
+  <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
+  <div class="ficha-in" id="ficha-in"></div>
+</dialog>
+
+<footer id="contato">
+  <div class="wrap">
+    <div class="chamada">
+      <div>
+        <h2>Bora montar a sua mesa?</h2>
+        <p>Encomendas, arquivos e orçamentos pelo WhatsApp.</p>
+        <p id="contato-num"></p>
+        <p id="contato-insta"></p>
+      </div>
+      <a class="btn js-whats" data-msg="Oi! Vi o site do Ateliê do Mestre e quero fazer uma encomenda." href="#contato">Chamar no WhatsApp</a>
+    </div>
+    <div class="linha-final">
+      <span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true" data-logo></svg><span>Ateliê do Mestre</span></span>
+      <span>Do arquivo à sua mesa.</span>
+      <span>Peças impressas em 3D sob encomenda, com desenho próprio.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ================= Configuração: troque pelos dados reais =================
+// Número com DDI e DDD, só dígitos. Ex.: "5511912345678"
+const WHATSAPP = "5547996316880";
+// Arroba do Instagram, sem o @. Vazio esconde.
+const INSTAGRAM = "ateliedomestre3d";
+// Valores em reais, ou null para "sob consulta"
+const TAXA_PERSONALIZACAO = null;   // projeto modelado pelo ateliê
+const ADICIONAL_MUDANCA = null;     // cada mudança depois do 1º projeto
+const TAXA_COR = null;              // peça branca para pintar ou em cor fora da loja
+
+// Amostras de cor de filamento
+const C = { preto: "#1a1a1a", branco: "#ece9e2", vermelho: "#c0141c", laranja: "#f26b1d", rosa: "#f28bb0" };
+const CORES_MINI = [
+  { id: "branco", nome: "Branco (para pintar)", cor: [C.branco] },
+  { id: "preto", nome: "Preto", cor: [C.preto] },
+  { id: "vermelho", nome: "Vermelho", cor: [C.vermelho] }];
+const CORES_CHIBI = [
+  { id: "rosa", nome: "Rosa", cor: [C.rosa] },
+  { id: "laranja", nome: "Laranja", cor: [C.laranja] },
+  { id: "branco", nome: "Branco", cor: [C.branco] },
+  { id: "preto", nome: "Preto", cor: [C.preto] }];
+const CORES_TURMA = [
+  { id: "rosa", nome: "Rosa", cor: [C.rosa] },
+  { id: "laranja", nome: "Laranja", cor: [C.laranja] },
+  { id: "branco", nome: "Branco", cor: [C.branco] },
+  { id: "preto", nome: "Preto", cor: [C.preto] },
+  { id: "vermelho", nome: "Vermelho", cor: [C.vermelho] }];
+const CORES_PLACA = [
+  { id: "vermelha-branca", nome: "Vermelha e branca", cor: [C.vermelho, C.branco] },
+  { id: "preta-laranja", nome: "Preta e laranja", cor: [C.preto, C.laranja] },
+  { id: "rosa-branca", nome: "Rosa e branca", cor: [C.rosa, C.branco] },
+  { id: "branca-preta", nome: "Branca e preta", cor: [C.branco, C.preto] },
+  { id: "laranja-preta", nome: "Laranja e preta", cor: [C.laranja, C.preto] }];
+const CINCO = [
+  { id: "laranja", nome: "Laranja", cor: [C.laranja] },
+  { id: "rosa", nome: "Rosa", cor: [C.rosa] },
+  { id: "vermelho", nome: "Vermelho", cor: [C.vermelho] },
+  { id: "preto", nome: "Preto", cor: [C.preto] },
+  { id: "branco", nome: "Branco", cor: [C.branco] }];
+
+const CORES_SENS = [
+  { id: "laranja", nome: "Laranja", cor: [C.laranja] },
+  { id: "rosa", nome: "Rosa", cor: [C.rosa] },
+  { id: "vermelho", nome: "Vermelho", cor: [C.vermelho] },
+  { id: "preto", nome: "Preto", cor: [C.preto] },
+  { id: "branco", nome: "Branco", cor: [C.branco] }];
+
+// Cada produto: opcoes (grupos de escolha) e img(escolha) com a imagem da combinação.
+// Imagens geradas por site/gerar_imagens.py. Preços: site/precos.py.
+const PRODUTOS = [
+  {
+    id: "torre", categoria: "torres",
+    nome: "Torre Rúnica", selo: "Esculpida", unidade: "torre e bandeja",
+    desc: "Torre de pedra rachada com runas entalhadas, correntes e caveirinhas na base, sobre uma bandeja esculpida no mesmo estilo, com caveiras nos cantos e correntes na borda. Por dentro, duas rampas embaralham os dados, que saem pela porta e param no círculo de runas gravado no fundo.",
+    medidas: [["Torre", "100 × 79 × 180 mm"], ["Bandeja", "193 × 188 × 41 mm"], ["Dado máximo", "d20 de 26 mm"], ["Peças", "torre e bandeja com encaixe"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preta-vermelha", nome: "Preta, bandeja vermelha", cor: [C.preto, C.vermelho] },
+      { id: "preta", nome: "Preta", cor: [C.preto] },
+      { id: "preta-laranja", nome: "Preta, bandeja laranja", cor: [C.preto, C.laranja] },
+      { id: "branca", nome: "Branca", cor: [C.branco] }] }],
+    img: s => `img/ritual_${s.cor}.webp`,
+    alt: s => `Torre Rúnica na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 229.90
+  },
+  {
+    id: "porteiro", categoria: "torres",
+    nome: "Torre do Porteiro", selo: "Ordem Paranormal", unidade: "torre, bandeja e Deus da Morte",
+    desc: "O campanário de Santo Berço, de O Segredo na Floresta: torre de pedra com o Lodo escorrendo do telhado e das janelas, sino no alto e o Deus da Morte apoiado nas ameias. Na bandeja, o Labirinto Infinito gravado no fundo e a lápide do Thiago Fritz. Os dados entram pelas janelas do campanário, batem em duas rampas e saem pela porta. A foto mostra a torre sem a figura.",
+    medidas: [["Torre montada", "80 × 80 × 175 mm"], ["Bandeja", "150 × 150 × 18 mm"], ["Deus da Morte", "cerca de 65 mm, 3 cores"], ["Dado máximo", "d20 de 26 mm"], ["Peças", "bandeja, torre, telhado, sino, lápide, emblema e figura, com encaixe"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preta", nome: "Preta, lápide branca", cor: [C.preto, C.branco] },
+      { id: "branca", nome: "Branca, lápide preta", cor: [C.branco, C.preto] },
+      { id: "vermelha", nome: "Vermelha, lápide branca", cor: [C.vermelho, C.branco] }] }],
+    img: s => `img/porteiro_${s.cor}.webp`,
+    alt: s => `Torre do Porteiro na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 189.90
+  },
+  {
+    id: "agentes", categoria: "miniaturas",
+    nome: "Criaturas do Outro Lado", selo: "2 miniaturas", unidade: "cada miniatura",
+    desc: "Duas ameaças para o mestre: a criatura de sangue e a criatura das sombras, um vulto de capa rasgada com garras.",
+    medidas: [["Escala", "28 a 32 mm"], ["Base", "redonda, 25 mm"], ["Acabamento", "uma cor, sem pintura"]],
+    opcoes: [
+      { chave: "personagem", nome: "Miniatura", itens: [
+        { id: "criatura", nome: "Criatura de sangue" }, { id: "sombra", nome: "Criatura das sombras" }] },
+      { chave: "cor", nome: "Cor", itens: CORES_MINI }],
+    img: s => `img/mini_${s.personagem}_${s.cor}.webp`,
+    pedido: s => `miniatura ${s.nomes.personagem} (cor ${s.nomes.cor})`,
+    alt: s => `Miniatura ${s.nomes.personagem.toLowerCase()} em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "agentinho", categoria: "brinquedinhos",
+    nome: "Agentinho", selo: "Bonequinho",
+    desc: "De capuz e cachecol, segurando a lanterna com as duas mãos, pronto para descer ao porão.",
+    fala: "Eu vou na frente… ou melhor, vai você?",
+    medidas: [["Altura", "cerca de 5 cm"], ["Base", "redonda, 32 mm"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_CHIBI }],
+    img: s => `img/mini_chibi_agente_${s.cor}.webp`,
+    alt: s => `Bonequinho Agentinho em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "criaturinha", categoria: "brinquedinhos",
+    nome: "Criaturinha", selo: "Bonequinho",
+    desc: "Olhão, presinhas e cara de quem não assusta ninguém. Sentadinha e pronta para a estante.",
+    fala: "Rawr! …assustei?",
+    medidas: [["Altura", "cerca de 5 cm"], ["Base", "redonda, 32 mm"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_CHIBI }],
+    img: s => `img/mini_chibi_criatura_${s.cor}.webp`,
+    alt: s => `Bonequinho Criaturinha em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "fantasminha", categoria: "brinquedinhos",
+    nome: "Boo, o fantasminha", selo: "Aprendiz de mago",
+    desc: "Chapéu de mago torto e grande demais, uma mão acenando e o d20 da sorte na outra. Sobrancelha levantada, língua de fora e um rabinho de fumaça que vira a base redonda.",
+    fala: "Eu juro que o feitiço era pra dar certo!",
+    medidas: [["Tamanho", "50 × 39 × 67 mm"], ["Cores", "corpo + olhos/boca + chapéu e d20 (AMS)"]],
+    opcoes: [{ chave: "cor", nome: "Cor do corpo", itens: CORES_TURMA }],
+    img: s => `img/turma_fantasminha_${s.cor}.webp`,
+    alt: s => `Boo, o fantasminha na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 39.90
+  },
+  {
+    id: "gosminha", categoria: "brinquedinhos",
+    nome: "Gosminha", selo: "Gulosa",
+    desc: "Uma slime que tentou engolir um d6 e ele ficou preso na cabeça. Escorre pelos lados, tem bolhas presas na gosma, topete enrolado e lambe o canto da boca.",
+    fala: "Não fui eu que comi o dado.",
+    medidas: [["Tamanho", "40 × 28 × 36 mm"], ["Cores", "corpo + olhos/boca + bolhas e língua (AMS)"]],
+    opcoes: [{ chave: "cor", nome: "Cor do corpo", itens: CORES_TURMA }],
+    img: s => `img/turma_gosminha_${s.cor}.webp`,
+    alt: s => `Gosminha na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "olhinho", categoria: "brinquedinhos",
+    nome: "Olhinho", selo: "Desconfiado",
+    desc: "Um olho com pálpebra meio caída, veinhas, chifrinhos curvos e asas de morcego, de pé numa pedrinha. Olha de lado para você o tempo todo.",
+    fala: "Eu vi isso. Eu vi TUDO.",
+    medidas: [["Tamanho", "57 × 31 × 48 mm"], ["Cores", "corpo + pupila + branco do olho + íris e veinhas (AMS)"]],
+    opcoes: [{ chave: "cor", nome: "Cor do corpo", itens: CORES_TURMA }],
+    img: s => `img/turma_olhinho_${s.cor}.webp`,
+    alt: s => `Olhinho na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "caveirinha", categoria: "brinquedinhos",
+    nome: "Caveirinha", selo: "Florida",
+    desc: "Caveirinha de órbitas fundas e nariz de coração, com dentinhos marcados, uma rachadinha no crânio e coroa de florzinhas. Sentada em dois ossinhos cruzados.",
+    fala: "Ossos do ofício!",
+    medidas: [["Tamanho", "26 × 21 × 36 mm"], ["Cores", "osso + órbitas + miolo das flores + pétalas (AMS)"]],
+    opcoes: [{ chave: "cor", nome: "Cor do corpo", itens: CORES_TURMA }],
+    img: s => `img/turma_caveirinha_${s.cor}.webp`,
+    alt: s => `Caveirinha na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "morceguinho", categoria: "brinquedinhos",
+    nome: "Morceguinho", selo: "Notívago",
+    desc: "De gorro de dormir com pompom e acordadíssimo à meia-noite. Orelhonas, presinha, asas abertas para um abraço e de pé numa lua.",
+    fala: "Já é de noite? Já é de noite?",
+    medidas: [["Tamanho", "41 × 18 × 45 mm"], ["Cores", "corpo + olhos/boca + presinha e pompom + gorro e lua (AMS)"]],
+    opcoes: [{ chave: "cor", nome: "Cor do corpo", itens: CORES_TURMA }],
+    img: s => `img/turma_morceguinho_${s.cor}.webp`,
+    alt: s => `Morceguinho na cor ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "placa-nao_perturbe", categoria: "plaquinhas", estilo: "Estilo Ateliê",
+    nome: "Não Perturbe", selo: "Plaquinha",
+    desc: "“NÃO PERTURBE: sessão em andamento”, com um d20 em relevo. Para a porta do quarto ou da sala na noite de jogo.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_nao_perturbe_${s.cor}.webp`,
+    alt: s => `Plaquinha Não Perturbe ${s.nomes.cor.toLowerCase()}`,
+    preco: 34.90
+  },
+  {
+    id: "placa-covil", categoria: "plaquinhas", estilo: "Estilo Ateliê",
+    nome: "Covil do Mestre", selo: "Plaquinha",
+    desc: "A placa oficial do seu espaço de jogo, com o sigilo do Ateliê e moldura dupla de cantos chanfrados.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_covil_${s.cor}.webp`,
+    alt: s => `Plaquinha Covil do Mestre ${s.nomes.cor.toLowerCase()}`,
+    preco: 34.90
+  },
+  {
+    id: "placa-criaturas", categoria: "plaquinhas", estilo: "Estilo Ateliê",
+    nome: "Cuidado: Criaturas Soltas", selo: "Plaquinha",
+    desc: "Para avisar as visitas. Com o Boo, o fantasminha, de guarda.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_criaturas_${s.cor}.webp`,
+    alt: s => `Plaquinha Cuidado: Criaturas Soltas ${s.nomes.cor.toLowerCase()}`,
+    preco: 34.90
+  },
+  {
+    id: "placa-bem_vindos", categoria: "plaquinhas", estilo: "Dia a dia",
+    nome: "Bem-vindos", selo: "Plaquinha",
+    desc: "Em formato de nuvem, com dois coraçõezinhos. Para a porta de entrada.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_bem_vindos_${s.cor}.webp`,
+    alt: s => `Plaquinha Bem-vindos ${s.nomes.cor.toLowerCase()}`,
+    preco: 34.90
+  },
+  {
+    id: "placa-home_office", categoria: "plaquinhas", estilo: "Dia a dia",
+    nome: "Home Office", selo: "Plaquinha",
+    desc: "“Home Office: em reunião, volto já!”, com uma xícara de café fumegando.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_home_office_${s.cor}.webp`,
+    alt: s => `Plaquinha Home Office ${s.nomes.cor.toLowerCase()}`,
+    preco: 34.90
+  },
+  {
+    id: "placa-nome", categoria: "plaquinhas", estilo: "Dia a dia · personalizada",
+    nome: "Plaquinha com nome", selo: "Plaquinha",
+    desc: "Com o nome que você quiser e duas estrelinhas, para o quarto, a porta ou a mesa. Escreva o texto na mensagem do pedido.",
+    medidas: [["Tamanho", "160 × 60 × 5 mm"], ["Fixação", "2 furos ou fita dupla face"]],
+    opcoes: [{ chave: "cor", nome: "Cores", itens: CORES_PLACA }],
+    img: s => `img/placa_nome_${s.cor}.webp`,
+    alt: s => `Plaquinha Plaquinha com nome ${s.nomes.cor.toLowerCase()}`,
+    preco: 39.90
+  },
+  {
+    id: "lanterna", categoria: "decoracao", estilo: "Estilo Ateliê",
+    nome: "Lanterna do Mestre", selo: "Luminária",
+    desc: "Uma casinha de lanterna sextavada com telhado curvo, argola e pilares nos cantos. Cada janela em arco tem uma lua e estrelas vazadas: com uma vela de LED dentro, desenha o céu na parede.",
+    medidas: [["Tamanho", "89 × 100 × 138 mm"], ["Luz", "vela de LED de até 40 mm (não inclusa), por baixo"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CINCO }],
+    img: s => `img/dec_lanterna_${s.cor}.webp`,
+    alt: s => `Lanterna do Mestre ${s.nomes.cor.toLowerCase()}`,
+    preco: 59.90
+  },
+  {
+    id: "monstrinho", categoria: "decoracao", estilo: "Estilo Ateliê",
+    nome: "Monstrinho Porta-Trecos", selo: "Organizador",
+    desc: "A boca é a abertura: ele come canetas, pincéis e dados. Dentões em volta da boca, língua caída por cima do lábio, um olho desconfiado e outro arregalado, chifrinhos tortos, bracinhos abraçando a barriga e verruguinhas.",
+    fala: "Me dá caneta! Eu como caneta.",
+    medidas: [["Tamanho", "85 × 76 × 105 mm"], ["Cabe", "canetas, pincéis, dados"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CINCO }],
+    img: s => `img/dec_monstrinho_${s.cor}.webp`,
+    alt: s => `Monstrinho Porta-Trecos ${s.nomes.cor.toLowerCase()}`,
+    preco: 69.90
+  },
+  {
+    id: "porta-chaves", categoria: "decoracao", estilo: "Estilo Ateliê",
+    nome: "Porta-Chaves Mímico", selo: "De parede",
+    desc: "Um baú mímico pendurado na parede, e as chaves ficam penduradas nos dentões dele. Tampa abaulada com veio de madeira, faixas de metal com rebites, cantoneiras, fechadura e dois olhos de quem está de olho na sua chave.",
+    fala: "Pode deixar a chave comigo. Eu juro que devolvo.",
+    medidas: [["Tamanho", "162 × 79 × 29 mm"], ["Ganchos", "4 dentões"], ["Fixação", "2 parafusos"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [{ id: "preto-laranja", nome: "Preto e laranja", cor: [C.preto, C.laranja] }, { id: "preto-vermelho", nome: "Preto e vermelho", cor: [C.preto, C.vermelho] }, { id: "branco-preto", nome: "Branco e preto", cor: [C.branco, C.preto] }, { id: "rosa-branco", nome: "Rosa e branco", cor: [C.rosa, C.branco] }] }],
+    img: s => `img/dec_porta_chaves_${s.cor}.webp`,
+    alt: s => `Porta-Chaves Mímico ${s.nomes.cor.toLowerCase()}`,
+    preco: 59.90
+  },
+  {
+    id: "vaso", categoria: "decoracao", estilo: "Dia a dia",
+    nome: "Vaso Botão", selo: "Vaso",
+    desc: "Bojo redondo com gomos macios que giram enquanto sobem, gargalo fino e boca em pétalas. Para flores secas ou artificiais, ou como capa de um vasinho.",
+    medidas: [["Tamanho", "100 × 124 mm"], ["Uso", "flores secas/artificiais ou capa de vaso"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CINCO }],
+    img: s => `img/dec_vaso_${s.cor}.webp`,
+    alt: s => `Vaso Botão ${s.nomes.cor.toLowerCase()}`,
+    preco: 69.90
+  },
+  {
+    id: "porta-copos", categoria: "decoracao", estilo: "Dia a dia",
+    nome: "Porta-Copos com Suporte", selo: "Jogo com 4",
+    desc: "Dois com mandala de pétalas e dois com ondas, com o desenho em relevo macio. Vêm com um suporte de borda ondulada para guardar todos juntos.",
+    medidas: [["Tamanho", "96 mm cada"], ["Quantidade", "4 + suporte"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [{ id: "rosa-branco", nome: "Rosa e branco", cor: [C.rosa, C.branco] }, { id: "laranja-branco", nome: "Laranja e branco", cor: [C.laranja, C.branco] }, { id: "branco-preto", nome: "Branco e preto", cor: [C.branco, C.preto] }, { id: "preto-rosa", nome: "Preto e rosa", cor: [C.preto, C.rosa] }] }],
+    img: s => `img/dec_porta_copos_${s.cor}.webp`,
+    alt: s => `Porta-Copos com Suporte ${s.nomes.cor.toLowerCase()}`,
+    preco: 89.90
+  },
+  {
+    id: "gatinho", categoria: "decoracao", estilo: "Dia a dia",
+    nome: "Gatinho Suporte de Celular", selo: "Suporte",
+    desc: "Um gatinho deitado em pãozinho com uma fenda nas costas: o celular fica em pé atrás da cabeça e o rostinho continua à mostra. Tem listrinhas, patinhas para fora, rabo enrolado e canal para o cabo do carregador.",
+    fala: "Pode deixar que eu seguro!",
+    medidas: [["Tamanho", "84 × 114 × 66 mm"], ["Serve", "celulares de até 12 mm com capinha"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [{ id: "laranja", nome: "Laranja", cor: [C.laranja] }, { id: "rosa", nome: "Rosa", cor: [C.rosa] }, { id: "branco", nome: "Branco", cor: [C.branco] }, { id: "preto", nome: "Preto", cor: [C.preto] }] }],
+    img: s => `img/dec_gatinho_${s.cor}.webp`,
+    alt: s => `Gatinho Suporte de Celular ${s.nomes.cor.toLowerCase()}`,
+    preco: 59.90
+  },
+  {
+    id: "spinner", categoria: "sensoriais",
+    nome: "Spinner Ciranda dos Gatinhos", selo: "Com rolamento",
+    desc: "Três cabecinhas de gato girando em volta de um rolamento de aço: orelhinhas, olhões, nariz, boquinha e bigodes em relevo. Gira liso e por bastante tempo, e as tampinhas têm uma estrelinha.",
+    fala: "Miau, miau, miaaaaau (girando).",
+    medidas: [["Tamanho", "82 × 71 × 8 mm"], ["Rolamento", "608, incluso"], ["Peças", "corpo, 2 tampinhas e rolamento"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preto", nome: "Preto, tampinha vermelha", cor: [C.preto, C.vermelho] },
+      { id: "branco", nome: "Branco, tampinha preta", cor: [C.branco, C.preto] },
+      { id: "vermelho", nome: "Vermelho, tampinha preta", cor: [C.vermelho, C.preto] },
+      { id: "laranja", nome: "Laranja, tampinha preta", cor: [C.laranja, C.preto] },
+      { id: "rosa", nome: "Rosa, tampinha branca", cor: [C.rosa, C.branco] }] }],
+    img: s => `img/sens_spinner_${s.cor}.webp`,
+    alt: s => `Spinner Ciranda dos Gatinhos ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "cone", categoria: "sensoriais",
+    nome: "Chapéu de Mago Espiral", selo: "Sai montado",
+    desc: "O cone espiral virou um chapéu de mago de aba larga, curvinho para dentro, com estrelinhas e uma lua em relevo. É uma fita em espiral só: empurre a ponta e ela atravessa as voltas, num vai e vem que prende a atenção.",
+    fala: "Abracadabra… e lá vai a ponta!",
+    medidas: [["Tamanho", "62 mm de aba, 55 mm de altura"], ["Peças", "uma, impressa já montada"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_SENS }],
+    img: s => `img/sens_cone_${s.cor}.webp`,
+    alt: s => `Chapéu de Mago Espiral ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "serpente", categoria: "sensoriais",
+    nome: "Sibila, a serpente", selo: "Sai montada",
+    desc: "Doze segmentos ligados por pinos, cada um com uma cúpula de escamas em relevo. A cabeça tem focinho, olhões, sobrancelha de quem está tramando algo e a linguinha bifurcada para fora. Sai da impressora já articulada e se enrola na mão.",
+    fala: "Ssssó mais um pouquinho de cafuné…",
+    medidas: [["Comprimento", "cerca de 21 cm"], ["Peças", "uma, impressa já montada"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preta-laranja", nome: "Preta e laranja", cor: [C.preto, C.laranja] },
+      { id: "rosa-branca", nome: "Rosa e branca", cor: [C.rosa, C.branco] },
+      { id: "vermelha-preta", nome: "Vermelha e preta", cor: [C.vermelho, C.preto] },
+      { id: "rosa", nome: "Rosa", cor: [C.rosa] },
+      { id: "preta", nome: "Preta", cor: [C.preto] }] }],
+    img: s => `img/sens_serpente_${s.cor}.webp`,
+    alt: s => `Serpente Articulada ${s.nomes.cor.toLowerCase()}`,
+    preco: 39.90
+  },
+  {
+    id: "dado-sensorial", categoria: "sensoriais",
+    nome: "Dado Sensorial", selo: "6 texturas",
+    desc: "Cubo de cantos macios com uma textura em cada face: escamas de dragão, plástico-bolha, ondas zen, espiral para seguir com o dedo, covinhas e uma carinha sorrindo.",
+    fala: "Escolhe uma face, qualquer face.",
+    medidas: [["Tamanho", "32 mm"], ["Peças", "uma"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_SENS }],
+    img: s => `img/sens_dado_${s.cor}.webp`,
+    alt: s => `Dado Sensorial ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "anel-giratorio", categoria: "sensoriais",
+    nome: "Anel Giratório", selo: "Sai montado",
+    desc: "A faixa de fora gira em volta do aro de dentro e traz uma ciranda de fantasminhas com estrelinhas entre eles. Discreto para usar no dedo e mexer sem ninguém ver.",
+    medidas: [["Largura", "10 mm"], ["Peças", "uma, impressa já montada"]],
+    opcoes: [
+      { chave: "tamanho", nome: "Tamanho", itens: [{ id: "p", nome: "P (17 mm)" }, { id: "m", nome: "M (19 mm)" }, { id: "g", nome: "G (21 mm)" }] },
+      { chave: "cor", nome: "Cor", itens: [
+        { id: "preto-laranja", nome: "Preto, faixa laranja", cor: [C.preto, C.laranja] },
+        { id: "branco-rosa", nome: "Branco, faixa rosa", cor: [C.branco, C.rosa] },
+        { id: "rosa-branco", nome: "Rosa, faixa branca", cor: [C.rosa, C.branco] },
+        { id: "preto-vermelho", nome: "Preto, faixa vermelha", cor: [C.preto, C.vermelho] },
+        { id: "preto", nome: "Preto", cor: [C.preto] }] }],
+    img: s => `img/sens_anel_${s.cor}.webp`,
+    alt: s => `Anel Giratório ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "pedra", categoria: "sensoriais",
+    nome: "Pedrinha Sonolenta", selo: "De bolso",
+    desc: "Ela vive cochilando: enrolada num cobertorzinho, de touquinha com pompom, olhinhos fechados e um “z” flutuando. Tem uma covinha no topo do tamanho certo para o polegar.",
+    fala: "Só mais cinco minutinhos…",
+    medidas: [["Tamanho", "59 × 44 × 25 mm"], ["Peças", "uma"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_SENS }],
+    img: s => `img/sens_pedra_${s.cor}.webp`,
+    alt: s => `Pedra de Runas ${s.nomes.cor.toLowerCase()}`,
+    preco: 29.90
+  },
+  {
+    id: "piao", categoria: "sensoriais",
+    nome: "Pião Abóbora", selo: "Clássico",
+    desc: "Uma abobrinha de gomos com carinha de lanterna de Halloween e cabinho torcido, que é por onde se gira. Gira firme por bastante tempo.",
+    fala: "Gira, gira, abóbora!",
+    medidas: [["Tamanho", "44 mm de diâmetro, 59 mm de altura"], ["Peças", "uma"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_SENS }],
+    img: s => `img/sens_piao_${s.cor}.webp`,
+    alt: s => `Pião Abóbora ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "chaveiro-d20", categoria: "sensoriais",
+    nome: "Chaveiro d20 Criaturinha", selo: "Chaveiro",
+    desc: "Um d20 que ganhou vida: carinha marota com presinha, asinhas de morcego, dois chifrinhos e argola para a chave. Leva a mesa no bolso.",
+    fala: "Rolei um 20 só de te ver!",
+    medidas: [["Tamanho", "48 × 21 × 33 mm"], ["Peças", "uma"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: CORES_SENS }],
+    img: s => `img/sens_d20_${s.cor}.webp`,
+    alt: s => `Chaveiro d20 Criaturinha ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "bau", categoria: "acessorios",
+    nome: "Baú do Mestre", selo: "Esculpido",
+    desc: "Baú de pedra e ferro com círculo de runas, caveirinhas, correntes e cantoneiras. A tampa encaixa numa borda da base e cabe mais de um jogo de dados.",
+    medidas: [["Fechado", "104 × 82 × 89 mm"], ["Espaço interno", "83 × 57 × 54 mm"], ["Peças", "base e tampa com encaixe"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preto", nome: "Preto", cor: [C.preto] },
+      { id: "preto-vermelho", nome: "Preto, tampa vermelha", cor: [C.preto, C.vermelho] },
+      { id: "preto-laranja", nome: "Preto, tampa laranja", cor: [C.preto, C.laranja] },
+      { id: "branco", nome: "Branco", cor: [C.branco] }] }],
+    img: s => `img/bau_${s.cor}.webp`,
+    alt: s => `Baú do Mestre em ${s.nomes.cor.toLowerCase()}`,
+    preco: 69.90
+  },
+  {
+    id: "aneis", categoria: "acessorios",
+    nome: "Anéis de condição", selo: "8 unidades", unidade: "o jogo com 8",
+    desc: "Anéis com runas em relevo que encaixam em volta da base da miniatura para marcar a condição: Morrendo, Sangrando, Abalado, Apavorado, Caído, Cego, Atordoado e Enlouquecendo.",
+    medidas: [["Base da miniatura", "25 mm"], ["Texto", "em relevo, 2 cores"], ["Quantidade", "8 anéis, 1 de cada"]],
+    opcoes: [{ chave: "cor", nome: "Cor", itens: [
+      { id: "preto", nome: "Preto e branco", cor: [C.preto, C.branco] },
+      { id: "branco", nome: "Branco e preto", cor: [C.branco, C.preto] },
+      { id: "vermelho", nome: "Vermelho e branco", cor: [C.vermelho, C.branco] }] }],
+    img: s => `img/aneis_${s.cor}.webp`,
+    alt: s => `Anéis de condição em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  },
+  {
+    id: "caixa", categoria: "acessorios",
+    nome: "Caixa de dados elemental", selo: "Esculpida",
+    desc: "Caixa esculpida em pedra rúnica, com caveiras, cantoneiras e um medalhão de runas na frente, onde vai o emblema do elemento na segunda cor. A tampa encaixa numa borda da base.",
+    medidas: [["Fechada", "104 × 88 × 92 mm"], ["Espaço interno", "70 × 56 × 34 mm"], ["Cabe", "1 a 2 jogos de 7 dados"]],
+    opcoes: [
+      { chave: "emblema", nome: "Elemento", itens: [
+        { id: "sangue", nome: "Sangue" }, { id: "morte", nome: "Morte" }, { id: "conhecimento", nome: "Conhecimento" },
+        { id: "energia", nome: "Energia" }, { id: "medo", nome: "Medo" }] },
+      { chave: "cor", nome: "Cor", itens: [
+        { id: "preta-vermelha", nome: "Preta e vermelha", cor: [C.preto, C.vermelho] },
+        { id: "preta-branca", nome: "Preta e branca", cor: [C.preto, C.branco] },
+        { id: "branca-preta", nome: "Branca e preta", cor: [C.branco, C.preto] },
+        { id: "vermelha-preta", nome: "Vermelha e preta", cor: [C.vermelho, C.preto] }] }],
+    img: s => `img/caixa_${s.emblema}_${s.cor}.webp`,
+    alt: s => `Caixa de dados ${s.nomes.cor.toLowerCase()} com o emblema de ${s.nomes.emblema.toLowerCase()}`,
+    preco: 99.90
+  },
+  {
+    id: "cofre", categoria: "acessorios",
+    nome: "Cofre de Runas", selo: "Decorativo",
+    desc: "Caixinha octogonal com selo de runas na tampa e painéis em relevo dos lados. Guarda os dados e fica linda na estante.",
+    medidas: [["Fechado", "83 × 83 × 46 mm"], ["Espaço interno", "70 mm, 26 mm de altura"], ["Tampa", "selo em 2 cores"]],
+    opcoes: [
+      { chave: "selo", nome: "Selo", itens: [{ id: "sangue", nome: "Gota" }, { id: "morte", nome: "Espiral" }, { id: "medo", nome: "Estrela" }] },
+      { chave: "cor", nome: "Cor", itens: [
+        { id: "preto-vermelho", nome: "Preto e vermelho", cor: [C.preto, C.vermelho] },
+        { id: "preto-branco", nome: "Preto e branco", cor: [C.preto, C.branco] },
+        { id: "branco-preto", nome: "Branco e preto", cor: [C.branco, C.preto] }] }],
+    img: s => `img/relicario_${s.selo}_${s.cor}.webp`,
+    alt: s => `Cofre de Runas ${s.nomes.cor.toLowerCase()} com selo de ${s.nomes.selo.toLowerCase()}`,
+    preco: 39.90
+  }
+];
+// ==========================================================================
+
+// grupos da loja (ordem e textos)
+const GRUPOS = [
+  { id: "turma", nome: "Turma", cats: ["brinquedinhos"], desc: "Criaturinhas em até 4 cores, direto da impressora. Cada uma tem nome, jeitinho e bordão." },
+  { id: "sensoriais", nome: "Sensoriais", cats: ["sensoriais"], desc: "Para girar, apertar e não largar mais. Vários saem da impressora já montados, sem cola e sem peça solta." },
+  { id: "decoracao", nome: "Decoração", cats: ["decoracao"], desc: "Peças com personalidade para a mesa, a estante e a parede." },
+  { id: "rpg", nome: "Mesa de RPG", cats: ["torres", "acessorios"], desc: "Torre de dados, caixas, cofre e marcadores para a sessão." },
+  { id: "miniaturas", nome: "Miniaturas", cats: ["miniaturas"], desc: "Escala de 28 a 32 mm, em uma cor só: as classes de Ordem Paranormal, D&D, Tormenta 20 e a turma de Kids on Bikes, em versão masculina e feminina. Pede em branco se quiser pintar." },
+  { id: "plaquinhas", nome: "Plaquinhas", cats: ["plaquinhas"], desc: "Base numa cor e letras em relevo em outra, para a porta, a parede ou a mesa." }
+];
+// ---------- miniaturas de classe (geradas no Meshy, uma cor, base de 25 mm) ----------
+const SEXOS = [{ id: "m", nome: "Masculina" }, { id: "f", nome: "Feminina" }];
+const MINIS_CLASSE = [
+  { sis: "ordem", nome: "Agentes da Ordem", selo: "3 classes", desc: "Os agentes que investigam o paranormal, cada classe em versão masculina e feminina: o combatente de colete tático com facão e espingarda, o especialista com lanterna, tablet e cinto de ferramentas, e o ocultista de sobretudo com o grimório aceso e a vela de ritual.",
+    classes: [["combatente", "Combatente"], ["especialista", "Especialista"], ["ocultista", "Ocultista"]] },
+  { sis: "dnd", nome: "Heróis de D&D", selo: "12 classes", desc: "As 12 classes de Dungeons & Dragons, cada uma em versão masculina e feminina, com a arma e o equipamento da classe: do bárbaro de machado ao mago de cajado.",
+    classes: [["barbaro", "Bárbaro"], ["bardo", "Bardo"], ["bruxo", "Bruxo"], ["clerigo", "Clérigo"], ["druida", "Druida"], ["feiticeiro", "Feiticeiro"], ["guerreiro", "Guerreiro"], ["ladino", "Ladino"], ["mago", "Mago"], ["monge", "Monge"], ["paladino", "Paladino"], ["patrulheiro", "Patrulheiro"]] },
+  { sis: "tormenta", nome: "Heróis de Tormenta 20", selo: "14 classes", desc: "As 14 classes de Tormenta 20, cada uma em versão masculina e feminina: do arcanista com o tomo flutuando ao bucaneiro de pistola e sabre, passando pelo inventor de manopla mecânica.",
+    classes: [["arcanista", "Arcanista"], ["barbaro", "Bárbaro"], ["bardo", "Bardo"], ["bucaneiro", "Bucaneiro"], ["cacador", "Caçador"], ["cavaleiro", "Cavaleiro"], ["clerigo", "Clérigo"], ["druida", "Druida"], ["guerreiro", "Guerreiro"], ["inventor", "Inventor"], ["ladino", "Ladino"], ["lutador", "Lutador"], ["nobre", "Nobre"], ["paladino", "Paladino"]] },
+  { sis: "kids", nome: "Turma de Kids on Bikes", selo: "4 personagens", desc: "A turma dos anos 80 que sai de bicicleta atrás do mistério: o gênio da matemática de óculos e walkie-talkie, a aventureira de bandana e taco de beisebol, o popular de jaqueta e skate e a excêntrica de moletom com a câmera e um cristal estranho.",
+    classes: [["genio_m", "Gênio da matemática"], ["aventureira_f", "Aventureira"], ["popular_m", "Popular"], ["excentrica_f", "Excêntrica"]], semSexo: true },
+];
+MINIS_CLASSE.forEach(m => {
+  const opcoes = [{ chave: "classe", nome: m.semSexo ? "Personagem" : "Classe", itens: m.classes.map(([id, nome]) => ({ id, nome })) }];
+  if (!m.semSexo) opcoes.push({ chave: "sexo", nome: "Versão", itens: SEXOS });
+  opcoes.push({ chave: "cor", nome: "Cor", itens: CORES_MINI });
+  PRODUTOS.push({
+    id: "mini-" + m.sis, categoria: "miniaturas", nome: m.nome, selo: m.selo, unidade: "cada miniatura", desc: m.desc,
+    medidas: [["Escala", "28 a 32 mm (cerca de 40 mm com a base)"], ["Base", "redonda, 25 mm"], ["Acabamento", "uma cor, sem pintura"]],
+    opcoes,
+    img: s => `img/mini_${m.sis}_${s.classe}${m.semSexo ? "" : "_" + s.sexo}_${s.cor}.webp`,
+    pedido: s => `miniatura ${m.nome}: ${s.nomes.classe}${m.semSexo ? "" : " " + s.nomes.sexo.toLowerCase()} (cor ${s.nomes.cor})`,
+    alt: s => `Miniatura ${s.nomes.classe.toLowerCase()}${m.semSexo ? "" : " " + s.nomes.sexo.toLowerCase()} em ${s.nomes.cor.toLowerCase()}`,
+    preco: 19.90
+  });
+});
+// COLECOES-JS
+const COLECOES = [
+{"id": "masmorra-torre_dragao", "categoria": "col-masmorra", "nome": "Torre do Dragão", "selo": "Coleção nova", "unidade": "torre e bandeja", "desc": "Torre de dados redonda de pedra com um dragão enrolado em espiral da base ao topo; a cabeça apoia nas ameias, de boca aberta sobre a entrada. Por dentro, três rampas alternadas embaralham o dado, que sai pelo portão em arco para a bandeja (peça separada, com rebaixo onde a torre assenta). Torre: Ø 76 × 168 mm; bandeja 150 × 125 × 20 mm; dado máximo d20 de 26 mm.", "medidas": [["Tamanho", "148 × 168 × 192 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_torre_dragao_", "preco": 149.9},
+{"id": "masmorra-mimico", "categoria": "col-masmorra", "nome": "Mímico Porta-Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "Baú de madeira com cintas de metal que na verdade é um monstro. Base oca guarda os dados; a tampa abaulada é peça separada, apoia num rebaixo e tem dentes que se intercalam com os da base. Língua vermelha sai da caixa e pende pela frente; dois olhos saltados na tampa.", "medidas": [["Tamanho", "75 × 67 × 78 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_mimico_", "preco": 59.9},
+{"id": "masmorra-prisao", "categoria": "col-masmorra", "nome": "Prisão de Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "Cela de masmorra para \"prender\" o dado que rolou mal. Paredes de pedra talhada em blocos irregulares, lascados e gastos, com ameias no alto; frente com grade de ferro rebitada em arco, dobradiças e cadeado; tocha com pano enrolado e chama em labaredas na lateral; argola com corrente presa na parede de trás; piso de lajes; uma caveira com dentes e mandíbula caída no canto. Aberta em cima: o dado entra por cima (cabe até 6 d20 de 22 mm). 70 × 58 × 59 mm.", "medidas": [["Tamanho", "85 × 63 × 59 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_prisao_", "preco": 49.9},
+{"id": "masmorra-cubo", "categoria": "col-masmorra", "nome": "Cubo Gelatinoso Porta-Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "O cubo de gosma em versão fofa: bordas moles que escorrem, olhinhos, sorriso e o que ele engoliu pela masmorra (espada atravessada, caveira e moedas meio afundadas). Em cima, um poço onde os dados \"afundam\". Cerca de 62 × 62 × 60 mm.", "medidas": [["Tamanho", "83 × 71 × 57 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_cubo_", "preco": 49.9},
+{"id": "masmorra-dragaozinho", "categoria": "col-masmorra", "nome": "Dragãozinho do 20 Natural", "selo": "Coleção nova", "unidade": "a peça", "desc": "Filhote de dragão sentado em cima de um d20 gigante, abraçando o dado como tesouro. Chifrinhos, asinhas abertas, barriga listrada e rabo enrolado em volta do dado. Cerca de 60 mm.", "medidas": [["Tamanho", "49 × 39 × 66 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_dragaozinho_", "preco": 29.9},
+{"id": "masmorra-corujurso", "categoria": "col-masmorra", "nome": "Urso-Coruja", "selo": "Coleção nova", "unidade": "a peça", "desc": "Filhote de corujurso em estilo chibi: corpo de urso fofo, cara de coruja com disco facial, bico e olhões, orelhinhas de urso e tufos de pena, bracinhos com garras e asinhas nas costas. Cerca de 55 mm, base redonda de 32 mm.", "medidas": [["Tamanho", "40 × 34 × 56 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_corujurso_", "preco": 29.9},
+{"id": "masmorra-bandeja_escudo", "categoria": "col-masmorra", "nome": "Bandeja Escudo do Mestre", "selo": "Coleção nova", "unidade": "a peça", "desc": "Bandeja em forma de escudo de cavaleiro (heráldico), com borda de metal rebitada, fundo de tábuas e um brasão em relevo baixo no centro: duas espadas cruzadas atrás de um d20. 136 × 154 × 14 mm.", "medidas": [["Tamanho", "137 × 155 × 16 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_bandeja_escudo_", "preco": 69.9},
+{"id": "masmorra-contador", "categoria": "col-masmorra", "nome": "Contador de Vida", "selo": "Coleção nova", "unidade": "suporte, 2 rodas e pino", "desc": "Marcador de pontos de vida de 0 a 99: duas rodas numeradas (dezenas e unidades) giram num eixo dentro de um suporte de pedra com frente de escudo; a janela do escudo mostra o número e as rodas saem por cima para girar com o polegar. Coração em relevo no topo do escudo. Peças: suporte, 2 rodas e o pino do eixo (Ø 3 mm, entra pela lateral). 66 × 34 × 52 mm.", "medidas": [["Tamanho", "63 × 40 × 46 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_contador_", "preco": 39.9},
+{"id": "masmorra-iniciativa", "categoria": "col-masmorra", "nome": "Estandartes de Iniciativa", "selo": "Coleção nova", "unidade": "conjunto de 8", "desc": "Conjunto de 8 bandeirinhas numeradas (1 a 8) num mastro com base redonda de pedra (Ø 25 mm, cabe num quadrado da grade). Ponha na frente da miniatura ou na mesa para marcar a ordem do turno. Estandarte com rabo de andorinha e número em relevo dos dois lados. Cerca de 62 mm de altura.", "medidas": [["Tamanho", "117 × 25 × 68 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_iniciativa_", "preco": 39.9},
+{"id": "masmorra-porta", "categoria": "col-masmorra", "nome": "Porta da Masmorra", "selo": "Coleção nova", "unidade": "a peça", "desc": "Peça de cenário (escala 28–32 mm) e decoração: portal de pedra em arco com porta de tábuas, dobradiças de ferro, argola de caveira e tochas dos dois lados, sobre uma base de 2 × 1 quadrados (50,8 × 25,4 mm). Cerca de 76 mm de altura.", "medidas": [["Tamanho", "51 × 26 × 67 mm"], ["Cores", "5 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_porta_", "preco": 39.9},
+{"id": "masmorra-barril", "categoria": "col-masmorra", "nome": "Barril da Taverna", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-lápis e porta-dados em forma de barril de taverna: aduelas de madeira, três cintas de ferro, torneirinha na frente e uma caneca de espuma transbordando grudada ao lado (também oca, para dados). Barril de 62 mm de diâmetro e 90 mm de altura.", "medidas": [["Tamanho", "96 × 73 × 90 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_barril_", "preco": 59.9},
+{"id": "masmorra-porta_copos", "categoria": "col-masmorra", "nome": "Porta-copos Brasão", "selo": "Coleção nova", "unidade": "4 porta-copos e suporte", "desc": "4 porta-copos redondos (Ø 92 mm) com borda de corda e um brasão em relevo cada: d20, coroa, torre e espadas cruzadas. Guardados de pé num suporte em forma de muralha com ameias.", "medidas": [["Tamanho", "104 × 126 × 94 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com branco", "cor": ["#1a1a1a", "#ece9e2"]}, {"id": "vermelho", "nome": "Vermelho com preto", "cor": ["#c0141c", "#1a1a1a"]}, {"id": "branco", "nome": "Branco com preto", "cor": ["#ece9e2", "#1a1a1a"]}, {"id": "laranja", "nome": "Laranja com preto", "cor": ["#f26b1d", "#1a1a1a"]}]}], "_img": "img/col_porta_copos_", "preco": 99.9},
+{"id": "paranormal-torre_ritual", "categoria": "col-paranormal", "nome": "Torre da Ordo Realitas", "selo": "Coleção nova", "unidade": "torre com bandeja", "desc": "Torre de dados em forma de obelisco de pedra negra com Marcas de Sangue gravadas, correntes atravessadas, um olho entalhado no alto e quatro velas derretidas nos cantos do topo. O dado entra pela boca no topo, desce por três rampas e sai pelo portal em arco para a bandeja embutida na frente, com um círculo de ritual no fundo. Dado máximo: d20 de 26 mm.", "medidas": [["Tamanho", "112 × 130 × 179 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_torre_ritual_", "preco": 99.9},
+{"id": "paranormal-livro", "categoria": "col-paranormal", "nome": "Livro do Outro Lado", "selo": "Coleção nova", "unidade": "a peça", "desc": "Caixa porta-dados em forma de grimório: capa de couro gasto com cantoneiras de metal, tira com fivela, um olho aberto no meio da capa (pálpebra e veias em relevo) e bordas de páginas nas laterais. A tampa (capa + 1 cm de páginas) é maciça, com um tampão embaixo que entra na boca da caixa. 86 × 112 × 42 mm.", "medidas": [["Tamanho", "91 × 114 × 47 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_livro_", "preco": 109.9},
+{"id": "paranormal-caveira", "categoria": "col-paranormal", "nome": "Caveira Porta-Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "Crânio estilizado oco que guarda dados; o topo da cabeça é a tampa. Um anel no corpo entra por dentro da tampa. Velas derretidas em cima, cera escorrendo pela testa, rachadura e um símbolo de ritual gravado. Cerca de 70 × 80 × 100 mm (com as velas).", "medidas": [["Tamanho", "63 × 74 × 106 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_caveira_", "preco": 49.9},
+{"id": "paranormal-evidencias", "categoria": "col-paranormal", "nome": "Caixa de Evidências da Ordo Realitas", "selo": "Coleção nova", "unidade": "a peça", "desc": "Caixa de arquivo da investigação para guardar dados, cartas e fichas: aparência de papelão com abas, etiqueta \"ORDO REALITAS / CASO Nº 13\" e uma fita de isolamento \"NÃO ULTRAPASSE\" atravessada. Tampa maciça com tampão que entra na boca. 100 × 76 × 62 mm.", "medidas": [["Tamanho", "102 × 79 × 62 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_evidencias_", "preco": 89.9},
+{"id": "paranormal-sanidade", "categoria": "col-paranormal", "nome": "Medidor de Sanidade", "selo": "Coleção nova", "unidade": "a peça", "desc": "Mostrador antigo de pressão adaptado para a mesa: ponteiro giratório (peça separada que encaixa num pino) marca a sanidade do personagem, de \"SÃO\" a \"PERDIDO\", com a faixa final em vermelho e uma caveirinha no fim da escala. Aro com parafusos e pé de apoio inclinado. Ø 84 × 96 mm de altura.", "medidas": [["Tamanho", "84 × 39 × 93 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_sanidade_", "preco": 39.9},
+{"id": "paranormal-bandeja_ritual", "categoria": "col-paranormal", "nome": "Bandeja Círculo de Ritual", "selo": "Coleção nova", "unidade": "a peça", "desc": "Bandeja de dados redonda (Ø 160 mm) com um círculo de invocação em relevo no fundo: dois anéis com Marcas de Sangue, um selo central (a Marca de Sangue de Ordem Paranormal dentro de um triângulo de pontas abertas) e cinco velinhas derretidas na borda, com cera vermelha escorrendo para dentro.", "medidas": [["Tamanho", "161 × 161 × 33 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_bandeja_ritual_", "preco": 69.9},
+{"id": "paranormal-entidade", "categoria": "col-paranormal", "nome": "Criatura do Outro Lado", "selo": "Coleção nova", "unidade": "a peça", "desc": "Figura de mesa (escala heroica, ~62 mm): vulto encapuzado de manto esfarrapado que flutua sobre uma névoa, rosto vazio com dois olhos acesos, mãos compridas com garras saindo das mangas e fiapos de sombra subindo. Base redonda de 32 mm.", "medidas": [["Tamanho", "41 × 35 × 65 mm"], ["Cores", "2 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com branco", "cor": ["#1a1a1a", "#ece9e2"]}, {"id": "vermelho", "nome": "Vermelho com preto", "cor": ["#c0141c", "#1a1a1a"]}, {"id": "branco", "nome": "Branco com preto", "cor": ["#ece9e2", "#1a1a1a"]}, {"id": "laranja", "nome": "Laranja com preto", "cor": ["#f26b1d", "#1a1a1a"]}]}], "_img": "img/col_entidade_", "preco": 29.9},
+{"id": "paranormal-olho", "categoria": "col-paranormal", "nome": "Olho Vigia", "selo": "Coleção nova", "unidade": "a peça (vela de LED não inclusa)", "desc": "Luminária: um globo ocular de parede fina (1,4 mm, brilha em PLA branco com uma vela de LED dentro) seguro por quatro garras que saem de um toco retorcido. A íris e as veias são relevo; a pupila é vazada, então a luz escapa pelo centro do olhar. Base oca com entrada por baixo para a vela de LED (Ø 40 mm). Ø 74 × 104 mm.", "medidas": [["Tamanho", "69 × 69 × 94 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_olho_", "preco": 49.9},
+{"id": "paranormal-velas", "categoria": "col-paranormal", "nome": "Velas de Ritual", "selo": "Coleção nova", "unidade": "prato e 3 velas (velinhas de LED não inclusas)", "desc": "Trio de velas derretidas (porta-velas de LED tipo réchaud, Ø 38 mm) num prato com círculo de runas gravado. Cada vela tem um encaixe de 39,5 × 16 mm no topo para a velinha de LED; a cera vermelha escorre por cima da branca. Prato Ø 116 mm; velas de 42, 58 e 74 mm.", "medidas": [["Tamanho", "116 × 116 × 85 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_velas_", "preco": 79.9},
+{"id": "paranormal-mao", "categoria": "col-paranormal", "nome": "Mão do Além", "selo": "Coleção nova", "unidade": "a peça", "desc": "Suporte de celular: uma mão magra sai de um monte de terra de cemitério e segura o celular inclinado (cerca de 65°). O celular apoia na canaleta da frente (cabe capinha de até 13 mm) e encosta nos dedos. Lapidezinha torta e ossinhos na terra. 96 × 84 × 92 mm.", "medidas": [["Tamanho", "95 × 82 × 90 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_mao_", "preco": 39.9},
+{"id": "paranormal-gravador", "categoria": "col-paranormal", "nome": "Gravador da Investigação", "selo": "Coleção nova", "unidade": "a peça", "desc": "Gravador de fita portátil antigo que guarda cartas: fenda no topo para cartas de RPG/baralho (até 66 × 92 mm, ~30 cartas com capa), janela com a fita cassete e os carretéis, grade do alto-falante, teclas (a de gravar em vermelho) e alça. 112 × 44 × 76 mm.", "medidas": [["Tamanho", "112 × 47 × 81 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_gravador_", "preco": 69.9},
+{"id": "paranormal-mascara", "categoria": "col-paranormal", "nome": "Máscara do Ritual", "selo": "Coleção nova", "unidade": "a peça", "desc": "Máscara decorativa de ritual: rosto liso e sereno, com olhos vazados, marcas de ritual em relevo na testa e nas maçãs do rosto, rachaduras e lágrimas vermelhas escorrendo. Para estante ou para a parede com suporte.", "medidas": [["Tamanho", "83 × 128 × 51 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_mascara_", "preco": 39.9},
+{"id": "tempestade-torre_tempestade", "categoria": "col-tempestade", "nome": "Torre da Tormenta", "selo": "Coleção nova", "unidade": "torre com bandeja", "desc": "Torre de dados redonda de pedra rachada, coroada pela nuvem rubra da Tormenta de onde descem raios pelas paredes. O dado entra pelo olho da nuvem, desce por três rampas e sai pelo portão para a bandeja embutida, com o chão de lajes partidas. Dado máximo: d20 de 26 mm.", "medidas": [["Tamanho", "116 × 138 × 157 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_torre_tempestade_", "preco": 99.9},
+{"id": "tempestade-minotauro", "categoria": "col-tempestade", "nome": "Minotauro de Tapista", "selo": "Coleção nova", "unidade": "a peça", "desc": "Figura chibi (~62 mm): minotauro troncudo de chifres grandes e argola no focinho, ombreira de metal, tanga de couro e um machado de duas lâminas apoiado no ombro. Base redonda de 32 mm com pedras.", "medidas": [["Tamanho", "64 × 46 × 64 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_minotauro_", "preco": 29.9},
+{"id": "tempestade-goblin", "categoria": "col-tempestade", "nome": "Goblin Engenhoqueiro", "selo": "Coleção nova", "unidade": "a peça", "desc": "Figura chibi (~55 mm): goblin de orelhas enormes, nariz pontudo e sorriso de dentinhos, óculos de proteção na testa, avental de couro, uma chave inglesa gigante na mão e uma mochila de engrenagens com chaminé soltando fumaça. Base redonda de 32 mm.", "medidas": [["Tamanho", "47 × 37 × 55 mm"], ["Cores", "2 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_goblin_", "preco": 29.9},
+{"id": "tempestade-aberracao", "categoria": "col-tempestade", "nome": "Lefeu da Tormenta", "selo": "Coleção nova", "unidade": "a peça", "desc": "Criatura chibi (~58 mm) nascida da tempestade rubra: corpo de inseto com placas de carapaça, seis olhos, mandíbulas, quatro patas finas e cristais vermelhos brotando das costas. Base redonda de 42 mm com chão rachado.", "medidas": [["Tamanho", "41 × 41 × 44 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_aberracao_", "preco": 29.9},
+{"id": "tempestade-bau", "categoria": "col-tempestade", "nome": "Baú do Tesouro", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-dados em forma de baú aberto: tampa abaulada fixa a 110°, cintas de metal com rebites, fechadura, moedas empilhadas transbordando pela frente e uma gema no topo da pilha. O espaço atrás da pilha guarda os dados. 86 × 78 × 82 mm.", "medidas": [["Tamanho", "81 × 85 × 88 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_bau_", "preco": 59.9},
+{"id": "tempestade-elmo", "categoria": "col-tempestade", "nome": "Elmo Guarda-Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "Elmo de guerreiro com chifres curvos, viseira em T, rebites e crista de pelos, que cobre os dados como uma redoma: levante o elmo pela crista e os dados estão na base. 112 × 84 × 98 mm.", "medidas": [["Tamanho", "112 × 81 × 88 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_elmo_", "preco": 59.9},
+{"id": "tempestade-moedas", "categoria": "col-tempestade", "nome": "Tibares de Arton", "selo": "Coleção nova", "unidade": "conjunto de 30", "desc": "Fichas de tibar (T$, a moeda de Tormenta 20) para a mesa em três valores: coroa (Ø 32 mm, valor 10), espada (Ø 27 mm, valor 5) e torre (Ø 22 mm, valor 1). Borda serrilhada, símbolo de um lado e o valor com \"T$\" do outro, em relevo, com um anel de pontinhos. Conjunto de 30 (10 de cada).", "medidas": [["Tamanho", "86 × 59 × 19 mm"], ["Cores", "2 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com branco", "cor": ["#1a1a1a", "#ece9e2"]}, {"id": "vermelho", "nome": "Vermelho com preto", "cor": ["#c0141c", "#1a1a1a"]}, {"id": "branco", "nome": "Branco com preto", "cor": ["#ece9e2", "#1a1a1a"]}, {"id": "laranja", "nome": "Laranja com preto", "cor": ["#f26b1d", "#1a1a1a"]}]}], "_img": "img/col_moedas_", "preco": 49.9},
+{"id": "tempestade-bandeja_nuvem", "categoria": "col-tempestade", "nome": "Bandeja da Tormenta", "selo": "Coleção nova", "unidade": "a peça", "desc": "Bandeja de dados com a borda feita de nuvens de tempestade fofas e, no fundo, raios em relevo cruzando um céu rachado. 168 × 124 × 22 mm.", "medidas": [["Tamanho", "172 × 128 × 24 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_bandeja_nuvem_", "preco": 69.9},
+{"id": "tempestade-pergaminho", "categoria": "col-tempestade", "nome": "Pergaminho de Arton", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-lápis e porta-fichas deitado: um pergaminho enrolado com as pontas abertas em espiral, amarrado por uma fita com selo de cera; em cima, uma canaleta para lápis e borracha e uma fenda para fichas de personagem dobradas (até 6 mm). 140 × 48 × 42 mm.", "medidas": [["Tamanho", "129 × 47 × 40 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_pergaminho_", "preco": 49.9},
+{"id": "tempestade-gargula", "categoria": "col-tempestade", "nome": "Dragão de Pedra", "selo": "Coleção nova", "unidade": "a peça", "desc": "Gárgula de dragão agachada sobre um pedestal de pedra, asas meio abertas, chifres para trás, garras agarradas na borda e rabo enrolado na lateral. Uma cor só, como estátua de pedra. Decoração de estante ou guardião da mesa.", "medidas": [["Tamanho", "58 × 52 × 81 mm"], ["Cores", "1 cor no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto", "cor": ["#1a1a1a"]}, {"id": "vermelho", "nome": "Vermelho", "cor": ["#c0141c"]}, {"id": "branco", "nome": "Branco", "cor": ["#ece9e2"]}, {"id": "laranja", "nome": "Laranja", "cor": ["#f26b1d"]}]}], "_img": "img/col_gargula_", "preco": 39.9},
+{"id": "tempestade-arvore", "categoria": "col-tempestade", "nome": "Árvore de Arton", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-joias e decoração: árvore retorcida e sem folhas, com um rosto sonolento entalhado no tronco, galhos para pendurar anéis, colares e chaveiros, raízes num prato de musgo e um corvinho num galho. Ø 100 × 118 mm.", "medidas": [["Tamanho", "101 × 103 × 122 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_arvore_", "preco": 59.9},
+{"id": "tempestade-machado", "categoria": "col-tempestade", "nome": "Machado de Tapista", "selo": "Coleção nova", "unidade": "a peça", "desc": "Réplica de mesa (o machado dos minotauros do Império de Tapista) (decoração): machado de duas lâminas em lua com runas gravadas, cabo enrolado em couro e pomo de gema, em pé num suporte de pedra com um furo onde o cabo encaixa. 44 × 64 × 150 mm.", "medidas": [["Tamanho", "55 × 70 × 130 mm"], ["Cores", "3 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_machado_", "preco": 29.9},
+{"id": "bicicleta-fliperama", "categoria": "col-bicicleta", "nome": "Torre Fliperama", "selo": "Coleção nova", "unidade": "torre com bandeja", "desc": "Torre de dados em forma de máquina de fliperama dos anos 80: o dado entra pela boca do letreiro no topo, desce por três rampas dentro do gabinete e sai pela portinhola da ficha, caindo na bandeja embutida na frente. Tela com uma caveirinha pixelada, painel com manche e botões, entrada de ficha e adesivos laterais em raio. Dado máximo: d20 de 26 mm.", "medidas": [["Tamanho", "88 × 134 × 160 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_fliperama_", "preco": 109.9},
+{"id": "bicicleta-walkie", "categoria": "col-bicicleta", "nome": "Walkie-Talkie Porta-Celular", "selo": "Coleção nova", "unidade": "a peça", "desc": "Rádio comunicador dos anos 80 deitado para trás, que segura o celular: o aparelho apoia no rebaixo da frente e encosta no corpo do rádio (cerca de 65°; capinha de até 13 mm). Antena, grade do alto-falante, botão de falar, botões de canal e uma luzinha. 92 × 84 × 150 mm.", "medidas": [["Tamanho", "80 × 118 × 147 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_walkie_", "preco": 59.9},
+{"id": "bicicleta-fita", "categoria": "col-bicicleta", "nome": "Fita Cassete Porta-Dados", "selo": "Coleção nova", "unidade": "a peça", "desc": "Caixinha em forma de fita cassete gigante (e gordinha): etiqueta escrita \"MIXTAPE DA MESA – LADO A\", janela com os dois carretéis, parafusinhos e os furos da cabeça de leitura embaixo. A tampa (metade de cima) é maciça e tem um tampão que entra na boca da caixa. 104 × 66 × 34 mm.", "medidas": [["Tamanho", "104 × 66 × 36 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_fita_", "preco": 69.9},
+{"id": "bicicleta-boombox", "categoria": "col-bicicleta", "nome": "Boombox Porta-Trecos", "selo": "Coleção nova", "unidade": "a peça", "desc": "Rádio-gravador de dois alto-falantes dos anos 80, aberto em cima para guardar dados, lápis e miniaturas. Alça cromada, dois cones de alto-falante, deck de fita no meio, botões e um equalizador. 128 × 50 × 92 mm.", "medidas": [["Tamanho", "124 × 48 × 99 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_boombox_", "preco": 69.9},
+{"id": "bicicleta-bmx", "categoria": "col-bicicleta", "nome": "BMX da Turma", "selo": "Coleção nova", "unidade": "a peça", "desc": "Miniatura de decoração (110 mm de comprimento): bicicleta BMX dos anos 80 com rodas de magnésio de 5 raios, quadro de tubos, guidão alto, banco, pedais e placa de número \"85\", sobre uma base de terra com uma rampinha.", "medidas": [["Tamanho", "117 × 44 × 62 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_bmx_", "preco": 39.9},
+{"id": "bicicleta-casa_arvore", "categoria": "col-bicicleta", "nome": "Casa na Árvore", "selo": "Coleção nova", "unidade": "a peça", "desc": "Decoração e porta-dados: a sede secreta da turma, uma casinha de tábuas num tronco grosso, com telhado torto, janela redonda, plaquinha \"NÃO ENTRE\", escada de cordas pendurada e uma bicicleta encostada no tronco. O telhado sai (encaixe com tampão) e a casinha guarda dados. Ø 110 × 140 mm.", "medidas": [["Tamanho", "83 × 81 × 121 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_casa_arvore_", "preco": 59.9},
+{"id": "bicicleta-barra_vida", "categoria": "col-bicicleta", "nome": "Barra de Vida", "selo": "Coleção nova", "unidade": "régua e 10 corações", "desc": "Marcador de pontos de vida no estilo videogame dos anos 80: régua com 10 encaixes de coração pixelado e a palavra \"VIDA\"; os corações são peças soltas que entram nos encaixes. Tirou dano, tira um coração. Régua 176 × 34 × 7 mm; corações 13 × 12 × 4 mm. Conjunto com 10 corações.", "medidas": [["Tamanho", "176 × 34 × 8 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_barra_vida_", "preco": 39.9},
+{"id": "bicicleta-disquete", "categoria": "col-bicicleta", "nome": "Porta-copos Disquete", "selo": "Coleção nova", "unidade": "4 porta-copos e estojo", "desc": "4 porta-copos em forma de disquete de 3½\" (94 × 90 × 4 mm) com etiqueta, janela de metal e trava de proteção em relevo, guardados de pé num estojo de arquivo com divisória e etiqueta \"SAVE\".", "medidas": [["Tamanho", "105 × 149 × 95 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_disquete_", "preco": 109.9},
+{"id": "bicicleta-mochila", "categoria": "col-bicicleta", "nome": "Mochila da Aventura", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-lápis em forma de mochila escolar dos anos 80, aberta em cima: bolso da frente com zíper, alças, broches (um raio, uma estrela e um d20) e uma lanterna presa na lateral. 76 × 56 × 104 mm.", "medidas": [["Tamanho", "68 × 51 × 111 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_mochila_", "preco": 49.9},
+{"id": "bicicleta-lanterna", "categoria": "col-bicicleta", "nome": "Lanterna da Investigação", "selo": "Coleção nova", "unidade": "a peça", "desc": "Porta-lápis em forma de lanterna de mão antiga, em pé com a cabeça para cima: corpo com anéis de borracha, botão deslizante, alça de pulso e a cabeça larga com vidro e refletor; a boca da lanterna é o copo dos lápis. Ø 64 × 118 mm.", "medidas": [["Tamanho", "63 × 63 × 118 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_lanterna_", "preco": 59.9},
+{"id": "bicicleta-placa_clube", "categoria": "col-bicicleta", "nome": "Placa do Clube", "selo": "Coleção nova", "unidade": "a peça", "desc": "Plaquinha de porta feita de tábuas pregadas, pintada à mão: \"CLUBE SECRETO\" e, embaixo, \"PROIBIDO ADULTOS\", com um raio e pregos nos cantos. Dois furos para pendurar. 164 × 84 × 7 mm.", "medidas": [["Tamanho", "158 × 72 × 7 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_placa_clube_", "preco": 39.9},
+{"id": "bicicleta-chaveiro_fita", "categoria": "col-bicicleta", "nome": "Chaveiro Fita Cassete", "selo": "Coleção nova", "unidade": "cada", "desc": "Fitinha de 52 × 34 × 6 mm com etiqueta \"LADO A\", janela com carretéis e furo para argola no canto. Os dois lados são iguais. Conjunto de 4 na foto.", "medidas": [["Tamanho", "116 × 82 × 7 mm"], ["Cores", "4 cores no AMS"]], "opcoes": [{"chave": "cor", "nome": "Cor", "itens": [{"id": "preto", "nome": "Preto com vermelho", "cor": ["#1a1a1a", "#c0141c"]}, {"id": "vermelho", "nome": "Vermelho com laranja", "cor": ["#c0141c", "#f26b1d"]}, {"id": "branco", "nome": "Branco com vermelho", "cor": ["#ece9e2", "#c0141c"]}, {"id": "laranja", "nome": "Laranja com vermelho", "cor": ["#f26b1d", "#c0141c"]}]}], "_img": "img/col_chaveiro_fita_", "preco": 19.9}
+];
+COLECOES.forEach(p => { const base = p._img; p.img = s => base + s.cor + ".webp"; p.alt = s => p.nome + " na cor " + s.nomes.cor.toLowerCase(); PRODUTOS.push(p); });
+GRUPOS.push({"id": "masmorra", "nome": "Dungeons & Dragons", "cats": ["col-masmorra"], "desc": "Peças da mesa de D&D. Dragões, mímicos e cubos de gosma: a masmorra inteira na sua mesa."}, {"id": "paranormal", "nome": "Ordem Paranormal", "cats": ["col-paranormal"], "desc": "Para os agentes da Ordo Realitas. Para a mesa de quem investiga o que não devia existir."}, {"id": "tempestade", "nome": "Tormenta 20", "cats": ["col-tempestade"], "desc": "Aventuras em Arton. Minotauros, goblins inventores e a tempestade rubra no horizonte."}, {"id": "bicicleta", "nome": "Kids on Bikes", "cats": ["col-bicicleta"], "desc": "Aventura anos 80 de Kids on Bikes. Walkie-talkie na mão, fita no bolso e a turma de bicicleta atrás do mistério."});
+// /COLECOES-JS
+// vídeos curtos (pasta site/vid): aparecem na seção "Vê girando"
+const VIDEOS = [
+  { src: "vid/boo.mp4", poster: "img/giro_boo.webp", legenda: "Boo, o fantasminha mago" },
+  { src: "vid/monstrinho.mp4", poster: "img/giro_monstrinho.webp", legenda: "Monstrinho Porta-Trecos" },
+  { src: "vid/gatinho.mp4", poster: "img/giro_gatinho.webp", legenda: "Gatinho Suporte de Celular" },
+  { src: "vid/porta_chaves.mp4", poster: "img/giro_porta_chaves.webp", legenda: "Porta-Chaves Mímico" },
+  { src: "vid/dado.mp4", poster: "img/giro_dado.webp", legenda: "Dado Sensorial" }
+];
+
+// logo: d20 de camadas
+const LOGO = `<clipPath id="LID"><path d="M32 4 56 18v28L32 60 8 46V18Z"/></clipPath><path class="d20" d="M32 4 56 18v28L32 60 8 46V18Z"/><g clip-path="url(#LID)" fill="#ffcf3f">${Array.from({ length: 5 }, (_, i) => `<rect x="0" y="${10 + i * 11}" width="64" height="4"/>`).join("")}</g><path d="M32 17 45 41H19Z" fill="#fff6e8"/>`;
+document.querySelectorAll("[data-logo]").forEach((el, i) => { el.innerHTML = LOGO.replace(/LID/g, "logo" + i); });
+
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const reais = v => "R$ " + v.toFixed(2).replace(".", ",");
+const linkWhats = msg => WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg) : "#contato";
+const fundo = cor => !cor ? "" : cor[1] ? `linear-gradient(135deg,${cor[0]} 50%,${cor[1]} 50%)` : cor[0];
+const padrao = p => { const s = { nomes: {} }; p.opcoes.forEach(g => { s[g.chave] = g.itens[0].id; s.nomes[g.chave] = g.itens[0].nome; }); return s; };
+const grupoDe = p => GRUPOS.find(g => g.cats.includes(p.categoria));
+
+// ---------- vitrine ----------
+function cartao(p) {
+  const cores = (p.opcoes.find(g => g.itens.some(i => i.cor)) || { itens: [] }).itens.filter(i => i.cor);
+  const s = padrao(p);
+  return `<a class="peca" href="#p-${p.id}" data-id="${p.id}">
+    <div class="img"><img src="${p.img(s)}" alt="${esc(p.alt(s))}" loading="lazy" decoding="async">${p.estilo ? `<span class="tag">${esc(p.estilo.split(" ·")[0])}</span>` : ""}</div>
+    <div class="info"><h4>${esc(p.nome)}</h4><span class="valor">${p.preco != null ? reais(p.preco) : "consulte"}</span></div>
+    <p class="linha2">${esc(p.fala ? "“" + p.fala + "”" : p.selo)}</p>
+    ${cores.length ? `<div class="bolas" aria-label="${cores.length} opções de cor">${cores.slice(0, 6).map(c => `<i class="bola" style="background:${fundo(c.cor)}"></i>`).join("")}</div>` : ""}
+  </a>`;
+}
+const vitrine = document.getElementById("vitrine");
+vitrine.innerHTML = GRUPOS.map(g => {
+  const itens = PRODUTOS.filter(p => g.cats.includes(p.categoria));
+  return `<section class="grupo" id="g-${g.id}" data-grupo="${g.id}" aria-labelledby="h-${g.id}">
+    <div class="grupo-cabeca"><h3 id="h-${g.id}">${esc(g.nome)}</h3><p>${esc(g.desc)}</p></div>
+    <div class="grade">${itens.map(cartao).join("")}</div>
+  </section>`;
+}).join("");
+
+const filtros = document.getElementById("filtros");
+filtros.innerHTML = `<button type="button" data-f="" aria-pressed="true">Tudo<small>${PRODUTOS.length}</small></button>` +
+  GRUPOS.map(g => `<button type="button" data-f="${g.id}" aria-pressed="false">${esc(g.nome)}<small>${PRODUTOS.filter(p => g.cats.includes(p.categoria)).length}</small></button>`).join("");
+filtros.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const f = b.dataset.f;
+  filtros.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  vitrine.querySelectorAll(".grupo").forEach(s => { s.hidden = f && s.dataset.grupo !== f; });
+  const topo = document.getElementById("loja").getBoundingClientRect().top + scrollY - document.getElementById("topo").offsetHeight - 6;
+  if (scrollY > topo) scrollTo({ top: topo, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+
+// altura do topo (faixa + menu) para a barra de temas ficar logo abaixo
+const elTopo = document.getElementById("topo");
+const medeTopo = () => document.documentElement.style.setProperty("--topo-h", elTopo.offsetHeight + "px");
+medeTopo(); addEventListener("resize", medeTopo); document.fonts && document.fonts.ready.then(medeTopo);
+
+// setas da barra de temas: aparecem quando há temas escondidos de um lado
+const fEsq = document.getElementById("filtros-esq"), fDir = document.getElementById("filtros-dir");
+function setasFiltros() {
+  const max = filtros.scrollWidth - filtros.clientWidth;
+  fEsq.hidden = filtros.scrollLeft <= 4;
+  fDir.hidden = filtros.scrollLeft >= max - 4;
+}
+fEsq.addEventListener("click", () => filtros.scrollBy({ left: -filtros.clientWidth * 0.7 }));
+fDir.addEventListener("click", () => filtros.scrollBy({ left: filtros.clientWidth * 0.7 }));
+filtros.addEventListener("scroll", setasFiltros, { passive: true });
+addEventListener("resize", setasFiltros);
+filtros.addEventListener("wheel", e => {   // rodinha do mouse em cima da barra rola para o lado
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && filtros.scrollWidth > filtros.clientWidth) { filtros.scrollLeft += e.deltaY; e.preventDefault(); }
+}, { passive: false });
+setasFiltros();
+document.fonts && document.fonts.ready.then(setasFiltros);
+
+// ---------- ficha (janela com opções) ----------
+const dlg = document.getElementById("ficha");
+const ficIn = document.getElementById("ficha-in");
+let atual = null;
+function abrir(id, empurrar = true) {
+  const p = PRODUTOS.find(x => x.id === id); if (!p) return;
+  atual = p;
+  const s = padrao(p);
+  ficIn.innerHTML = `
+    <div class="foto"><img id="ficha-img" src="${p.img(s)}" alt="${esc(p.alt(s))}"></div>
+    <div class="texto">
+      <div class="sobre">${esc(grupoDe(p).nome)} · ${esc(p.selo)}</div>
+      <h2 id="ficha-nome">${esc(p.nome)}</h2>
+      ${p.fala ? `<p class="fala">${esc(p.fala)}</p>` : ""}
+      <p>${esc(p.desc)}</p>
+      <dl>${p.medidas.map(d => `<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>
+      ${p.opcoes.map(g => `<fieldset><legend>${esc(g.nome)}: <b data-rot="${g.chave}">${esc(g.itens[0].nome)}</b></legend><div class="ops">
+        ${g.itens.map((it, i) => `<label><input type="radio" name="${g.chave}" value="${it.id}"${i === 0 ? " checked" : ""}><span>${it.cor ? `<i class="bola" style="background:${fundo(it.cor)}"></i>` : ""}${esc(it.nome)}</span></label>`).join("")}
+      </div></fieldset>`).join("")}
+      <div class="comprar">
+        <span class="preco">${p.preco != null ? reais(p.preco) : "Sob consulta"}<small>${esc(p.unidade || "a peça")} · + frete</small></span>
+        <a class="btn" id="ficha-pedir" href="#contato">Pedir no WhatsApp</a>
+      </div>
+      <p class="dica">Também sai em branco para pintar ou em outra cor, com uma pequena taxa. <a href="#seu-stl" data-fechar>Saiba mais</a></p>
+    </div>`;
+  atualizar(false);
+  if (!dlg.open) dlg.showModal();
+  ficIn.scrollTop = 0;
+  if (empurrar && history.replaceState) history.replaceState(null, "", "#p-" + p.id);
+}
+function escolhaAtual() {
+  const s = { nomes: {} };
+  atual.opcoes.forEach(g => {
+    const v = ficIn.querySelector(`input[name="${g.chave}"]:checked`).value;
+    s[g.chave] = v; s.nomes[g.chave] = g.itens.find(i => i.id === v).nome;
+  });
+  return s;
+}
+function atualizar(animar) {
+  const p = atual, s = escolhaAtual();
+  p.opcoes.forEach(g => { ficIn.querySelector(`[data-rot="${g.chave}"]`).textContent = s.nomes[g.chave]; });
+  const img = document.getElementById("ficha-img"), src = p.img(s);
+  if (img.getAttribute("src") !== src) {
+    if (animar) { img.classList.add("trocando"); const n = new Image(); n.onload = n.onerror = () => { img.src = src; img.classList.remove("trocando"); }; n.src = src; }
+    else img.src = src;
+  }
+  img.alt = p.alt(s);
+  const detalhes = p.opcoes.map(g => `${g.nome.toLowerCase()} ${s.nomes[g.chave]}`).join(", ");
+  const item = p.pedido ? p.pedido(s) : `${p.nome} (${detalhes})`;
+  const a = document.getElementById("ficha-pedir");
+  a.href = linkWhats(`Oi! Vim pelo site do Ateliê do Mestre e quero encomendar: ${item}${p.preco != null ? ` – ${reais(p.preco)}` : ""}.`);
+  if (WHATSAPP) { a.target = "_blank"; a.rel = "noopener"; }
+}
+ficIn.addEventListener("change", () => atualizar(true));
+function fechar() { if (dlg.open) dlg.close(); }
+dlg.addEventListener("close", () => { if (location.hash.startsWith("#p-") && history.replaceState) history.replaceState(null, "", "#loja"); });
+dlg.addEventListener("click", e => {
+  if (e.target === dlg || e.target.closest("[data-fechar]")) {
+    const link = e.target.closest("a[href^='#']");
+    fechar();
+    if (link) { e.preventDefault(); document.querySelector(link.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }
+  }
+});
+vitrine.addEventListener("click", e => {
+  const a = e.target.closest(".peca"); if (!a) return;
+  e.preventDefault(); abrir(a.dataset.id);
+});
+if (location.hash.startsWith("#p-")) abrir(location.hash.slice(3), false);
+
+// ---------- vídeos ----------
+if (VIDEOS.length) {
+  document.getElementById("giros").hidden = false;
+  document.getElementById("fita").innerHTML = VIDEOS.map(v =>
+    `<figure><div class="tela"><video src="${v.src}" poster="${v.poster}" muted loop playsinline preload="none" aria-label="${esc(v.legenda)}"></video></div><figcaption>${esc(v.legenda)}</figcaption></figure>`).join("");
+  const io = new IntersectionObserver(es => es.forEach(en => { const v = en.target; if (en.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .4 });
+  document.querySelectorAll("#fita video").forEach(v => io.observe(v));
+} else {
+  document.querySelector('.topo nav a[href="#giros"]').remove();
+}
+
+// ---------- topo, WhatsApp e contato ----------
+const topo = document.getElementById("topo");
+addEventListener("scroll", () => topo.classList.toggle("rolou", scrollY > 8), { passive: true });
+document.querySelectorAll(".js-whats").forEach(a => {
+  a.href = linkWhats(a.dataset.msg);
+  if (WHATSAPP) { a.target = "_blank"; a.rel = "noopener"; }
+});
+const consulta = v => v == null ? "sob consulta" : reais(v);
+document.getElementById("valor-stl").textContent = "Valor: só a impressão, calculado pelo arquivo";
+document.getElementById("valor-pers").textContent = `Taxa de personalização: ${consulta(TAXA_PERSONALIZACAO)} · mudança extra: ${consulta(ADICIONAL_MUDANCA)}`;
+document.getElementById("valor-cor").textContent = `Taxa de cor: ${consulta(TAXA_COR)}`;
+document.getElementById("contato-num").textContent = WHATSAPP
+  ? "WhatsApp: +" + WHATSAPP.slice(0, 2) + " (" + WHATSAPP.slice(2, 4) + ") " + WHATSAPP.slice(4, -4) + "-" + WHATSAPP.slice(-4)
+  : "Número do WhatsApp em breve.";
+const insta = document.getElementById("contato-insta");
+if (INSTAGRAM) insta.innerHTML = `Instagram: <a href="https://instagram.com/${encodeURIComponent(INSTAGRAM)}" target="_blank" rel="noopener">@${esc(INSTAGRAM)}</a>`;
+else insta.hidden = true;
+</script>
+</body>
+</html>

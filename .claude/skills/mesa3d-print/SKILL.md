@@ -11,6 +11,7 @@ O objetivo é entregar um arquivo que o usuário abre no Bambu Studio e imprime 
 - `printer-profile.json` – mesa (256³ mm, margem 6 mm), bico 0.4, camadas, paredes mínimas, folgas, ímãs, grade de RPG (25.4 mm). **Leia antes de dimensionar qualquer coisa.** Valores com `"calibrado": false` são chutes iniciais; quando o usuário trouxer o resultado do gauge, atualize o JSON *e* as constantes de `lib/mesa3d.scad` (os dois precisam bater).
 - `lib/mesa3d.scad` – constantes e módulos: `furo_ima()`, `gravar()`, `tile_chao(nx, ny, altura, sulco, imas)`.
 - `scripts/preview.sh modelo.scad [3mf]` – gera STL (+3MF), PNG de prévia e roda a checagem.
+- `scripts/setup_ambiente.sh` – **rode primeiro numa sessão nova**: instala OpenSCAD/Blender/bibliotecas Python e grava `~/.mesa3d_env` (BLAS em 1 thread, `PROCS=3`, `VOX=5e6`) para as esculturas grandes não travarem por memória.
 - `scripts/check_mesh.py arquivo.stl` – malha fechada, normais, cabe na mesa (inclusive na diagonal), volume/peso, paredes finas. Código 1 = não imprimir.
 - `models/calibracao/` (na raiz do repo) – gauge de tolerância e tile 2×2 de teste.
 

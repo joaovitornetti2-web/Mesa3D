@@ -1,0 +1,146 @@
+{
+ "olhinho": {
+  "preview": "01a2436a-97eb-7376-b69d-0033f8a17807",
+  "preview_cr": 20,
+  "refine": "01a2436b-447e-75ad-8e7d-3372f929a98e",
+  "refine_cr": 10,
+  "mc": "01a2436b-efd3-714c-8907-07d70218b2f0",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "morceguinho": {
+  "preview": "01a2436a-99cf-76c1-b6b1-dc5596efea85",
+  "preview_cr": 20,
+  "refine": "01a2436b-46c5-7447-a925-0ff064e297ed",
+  "refine_cr": 10,
+  "mc": "01a2436b-f698-74dc-a1f0-e030d61b6f8a",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "agentinho": {
+  "preview": "01a2436a-99bb-73c9-ae5b-3b13cd9dfad0",
+  "preview_cr": 20,
+  "refine": "01a2436b-4784-701c-86a5-038d77d8a5a5",
+  "refine_cr": 10,
+  "mc": "01a2436b-f70b-733f-a825-fc11bcb4e034",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "fantasminha": {
+  "preview": "01a2436a-9830-7599-aead-772e884e0284",
+  "preview_cr": 20,
+  "refine": "01a2436b-4794-7660-be95-a9b8453c96b7",
+  "refine_cr": 10,
+  "mc": "01a2436b-f457-72b1-a42b-3c34b18a962f",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "criaturinha": {
+  "preview": "01a2436c-4d87-74f2-9a30-93c227e55195",
+  "preview_cr": 20,
+  "refine": "01a2436d-4e4c-7706-9106-ea747a867ba0",
+  "refine_cr": 10,
+  "mc": "01a2436d-face-7783-a27f-bff8bced6def",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "pedra": {
+  "preview": "01a2436c-51fd-7634-87e9-a711cfec399a",
+  "preview_cr": 20,
+  "refine": "01a2436d-50a7-72aa-bf22-88188db7a201",
+  "refine_cr": 10,
+  "mc": "01a2436e-57e0-74c3-b618-499df7e7655a",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "dragaozinho": {
+  "preview": "01a2436c-53f8-71e1-ad9f-f96c1992e8a6",
+  "preview_cr": 20,
+  "refine": "01a2436d-52cf-74d6-9da8-9a3eb2f56e59",
+  "refine_cr": 10,
+  "mc": "01a2436e-01af-7566-9ba1-5854c857a6b0",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "corujurso": {
+  "preview": "01a2436c-54d2-760e-8f44-6cc7051b6cd4",
+  "preview_cr": 20,
+  "refine": "01a2436d-530a-70b4-9d7d-2af732e1e268",
+  "refine_cr": 10,
+  "mc": "01a2436e-52d2-74e0-88a9-6cc2ea78a228",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "entidade": {
+  "preview": "01a2436e-5c8e-7093-b96c-b938b1baf1b0",
+  "preview_cr": 20,
+  "refine": "01a2436f-0cfd-7305-89b9-f4f5d6f9e372",
+  "refine_cr": 10,
+  "mc": "01a2436f-be00-76c1-a8ed-34a14545f2ad",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "mascara": {
+  "preview": "01a2436e-650f-730b-ad83-4c3af6361fd9",
+  "preview_cr": 20,
+  "refine": "01a2436f-13b9-7046-8ebe-d4a1fde5f9ab",
+  "refine_cr": 10,
+  "mc": "01a2436f-c432-76ec-827b-b8df7780b8c4",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "minotauro": {
+  "preview": "01a2436e-b5fa-7266-9da9-dc8358a55c63",
+  "preview_cr": 20,
+  "refine": "01a2436f-b64c-71c2-9b60-2adf67d419d0",
+  "refine_cr": 10,
+  "mc": "01a24370-68ba-72b7-8fbf-50ce1dd244cb",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "goblin": {
+  "preview": "01a2436e-b905-727d-ac69-5b272865d24f",
+  "preview_cr": 20,
+  "refine": "01a2436f-b921-7307-824b-c7ffd0719212",
+  "refine_cr": 10,
+  "mc": "01a24370-b95d-70c7-9999-c37631dc0fa7",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "aberracao": {
+  "preview": "01a24370-2083-728c-8079-04a8f71865e4",
+  "preview_cr": 20,
+  "refine": "01a24371-211d-7430-ba46-7cdcf2fa7704",
+  "refine_cr": 10,
+  "mc": "01a24371-d418-743a-a5aa-e38f23d40406",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "gargula": {
+  "preview": "01a24370-263f-7388-9d62-d99a756fe5e2",
+  "preview_cr": 20,
+  "refine": "01a24370-d501-7750-af12-14f169c67716",
+  "refine_cr": 10,
+  "mc": "01a24371-8595-7396-8946-c8f5e5c34dd4",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "caveirinha": {
+  "preview": "01a24375-c11e-7624-9202-744d331eb6d3",
+  "preview_cr": 20,
+  "refine": "01a24376-6ebd-722c-a712-21dfac4c21af",
+  "refine_cr": 10,
+  "mc": "01a24377-1b9d-7127-b869-273d046547c3",
+  "mc_cr": 10,
+  "pronto": true
+ },
+ "gosminha": {
+  "preview": "01a24375-c11d-7286-8a25-df6dcf788a58",
+  "preview_cr": 20,
+  "refine": "01a24376-6f3a-76a5-8b3c-7b65226493dc",
+  "refine_cr": 10,
+  "mc": "01a24377-1c6f-74c1-81eb-f30c2cc9b87c",
+  "mc_cr": 10,
+  "pronto": true
+ }
+}
