@@ -44,6 +44,11 @@ NOMES = {   # nomes oficiais dos sistemas (sobrepõem o nome do docstring)
     "bandeja_nuvem": "Bandeja da Tormenta", "moedas": "Tibares de Arton", "pergaminho": "Pergaminho de Arton",
     "machado": "Machado de Tapista", "arvore": "Árvore de Arton",
 }
+# descrições das peças refeitas no Meshy (o docstring do script descreve a versão antiga)
+DESC = {"mascara": "Máscara decorativa de ritual: rosto liso e sereno, com olhos vazados, marcas de ritual em relevo na testa "
+                   "e nas maçãs do rosto, rachaduras e lágrimas vermelhas escorrendo. Para estante ou para a parede com suporte.",
+        "gargula": "Gárgula de dragão agachada sobre um pedestal de pedra, asas meio abertas, chifres para trás, garras agarradas "
+                   "na borda e rabo enrolado na lateral. Uma cor só, como estátua de pedra. Decoração de estante ou guardião da mesa."}
 # peças refeitas no Meshy: a malha não é fechada, então o peso estimado pelo volume não vale; preço fixo
 PRECO_FIXO = {"dragaozinho": 29.90, "corujurso": 29.90, "entidade": 29.90, "mascara": 39.90,
               "minotauro": 29.90, "goblin": 29.90, "aberracao": 29.90, "gargula": 39.90}
@@ -204,6 +209,7 @@ def cmd_site():
         grupos.append({"id": col, "nome": titulo, "cats": [f"col-{col}"], "desc": f"{sobre}. {chamada}."})
         for n in ORDEM[col]:
             nome, desc = texto_cliente(docstring(col, n))
+            desc = DESC.get(n, desc)
             nome = NOMES.get(n, nome)
             g, h, cores = gramas_horas(col, n)
             x, y, z = medidas(col, n)

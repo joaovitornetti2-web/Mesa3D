@@ -239,6 +239,8 @@ if __name__ == "__main__":
         PRODUTOS[n].setdefault("stls", {})[papel] = stl
     for n in nomes:
         PRODUTOS[n].setdefault("stls", PRODUTOS[n].get("stl", {}))
+        # peças do Meshy podem não ter todas as cores: renderiza as partes que existem (o corpo c1 é obrigatório)
+        PRODUTOS[n]["stls"] = {k: s for k, s in PRODUTOS[n]["stls"].items() if os.path.exists(s) or k == "c1"}
         if all(os.path.exists(s) for s in PRODUTOS[n]["stls"].values()):
             print("ok", renderizar(n), flush=True)
         else:

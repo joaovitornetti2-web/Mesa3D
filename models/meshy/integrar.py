@@ -40,8 +40,9 @@ DESTINO = {
     "minotauro": (os.path.join(C, "tempestade", "stl"), "minotauro", os.path.join(C, "tempestade", "minotauro.3mf"), 64, "z", False),
     "goblin": (os.path.join(C, "tempestade", "stl"), "goblin", os.path.join(C, "tempestade", "goblin.3mf"), 55, "z", False),
     "aberracao": (os.path.join(C, "tempestade", "stl"), "aberracao", os.path.join(C, "tempestade", "aberracao.3mf"), 44, "z", False),
-    "gargula": (os.path.join(C, "tempestade", "stl"), "gargula", os.path.join(C, "tempestade", "gargula.3mf"), 81, "z", False),
+    "gargula": (os.path.join(C, "tempestade", "stl"), "gargula", os.path.join(C, "tempestade", "gargula.3mf"), 81, "z", True),
 }
+FORA = {"pedra"}
 # peças que ficam deitadas na mesa (a frente do modelo vira para cima)
 DEITADAS = {"mascara"}
 
@@ -100,7 +101,7 @@ def escala_para(v, alvo, eixo):
     return alvo / med
 
 
-def ajusta_3mf(orig, dest, s, centro):
+def ajusta_3mf(orig, dest, s, centro, uma_cor=False):
     """copia o 3MF do Meshy aplicando escala s e centralizando na mesa (256 mm)."""
     tmp = tempfile.mkdtemp()
     with zipfile.ZipFile(orig) as z:
@@ -111,6 +112,11 @@ def ajusta_3mf(orig, dest, s, centro):
     tr = f"{s:.6f} 0 0 0 {s:.6f} 0 0 0 {s:.6f} {128 - s * cx:.4f} {128 - s * cy:.4f} 0"
     x = re.sub(r'(<item objectid="\d+"[^>]*transform=")[^"]*"', lambda m_: m_.group(1) + tr + '"', x, count=1)
     open(p, "w", encoding="utf-8").write(x)
+    if uma_cor:
+        for raiz, _, arqs in os.walk(os.path.join(tmp, "3D", "Objects")):
+            for a in arqs:
+                q = os.path.join(raiz, a)
+                open(q, "w", encoding="utf-8").write(re.sub(r' paint_color="[^"]*"', "", open(q, encoding="utf-8").read()))
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if os.path.exists(dest):
         os.remove(dest)
@@ -135,7 +141,11 @@ def integra(nome):
     malha = trimesh.Trimesh(v, f, process=False)
     os.makedirs(d_stl, exist_ok=True)
     if uma_cor:
-        malha.export(os.path.join(d_stl, f"{pref}_pronto.stl"))
+        for c in ("c2", "c3", "c4", "c5"):
+            arq = os.path.join(d_stl, f"{pref}_{c}.stl")
+            if os.path.exists(arq):
+                os.remove(arq)
+        malha.export(os.path.join(d_stl, f"{pref}_pronto.stl" if "meshy_op" in d_stl else f"{pref}_c1.stl"))
         resumo = "uma cor"
     else:
         pal = paleta_3mf(mf)
@@ -161,13 +171,13 @@ def integra(nome):
     if not deitada:   # a máscara deitada fica com o 3MF do Meshy em pé; a gente avisa para deitar no fatiador
         pass
     cen = ((xs[:, 0].max() + xs[:, 0].min()) / 2, (xs[:, 1].max() + xs[:, 1].min()) / 2)
-    ajusta_3mf(mf, d_3mf, s3, cen)
+    ajusta_3mf(mf, d_3mf, s3, cen, uma_cor)
     ext_f = v.max(0) - v.min(0)
     print(f"ok {nome}: {ext_f[0]:.0f} × {ext_f[1]:.0f} × {ext_f[2]:.0f} mm, {resumo}", flush=True)
 
 
 if __name__ == "__main__":
     estado = json.load(open(os.path.join(AQUI, "estado.json")))
-    nomes = sys.argv[1:] or [n for n, e in estado.items() if e.get("pronto")]
+    nomes = sys.argv[1:] or [n for n, e in estado.items() if e.get("pronto") and n not in FORA]
     for n in nomes:
         integra(n)

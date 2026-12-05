@@ -155,6 +155,8 @@ if cfg.get("giro"):
 
 for saida, cores in cfg["variantes"].items():
     for papel, cor in cores.items():
+        if papel not in mats:   # papel sem malha nesta peça (ex.: modelo do Meshy sem a cor clara)
+            continue
         mats[papel].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*cor, 1)
     cena.render.filepath = saida
     bpy.ops.render.render(write_still=True)
