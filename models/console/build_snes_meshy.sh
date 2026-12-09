@@ -19,3 +19,7 @@ print("3mf controle:", len(trimesh.load("saida/controle_nomes_4cores.3mf").geome
 m = trimesh.load("../../meshy_output/casca.stl"); m.export("saida/snes_carcaca_meshy.3mf"); m.export("saida/snes_carcaca_meshy.stl")
 PY
 python3 $CHK saida/snes_carcaca_meshy.stl | grep -E "Tamanho|Volume|AVISO|ERRO|RESULTADO" | sed "s/^/  carcaça: /"
+# 3MF no formato do Bambu, já com filamento por peça (1 cinza, 2 roxo, 3 preto, 4 vermelho)
+cp ../../meshy_output/casca_cinza.stl saida/carcaca_cinza.stl
+cp ../../meshy_output/casca_roxo.stl saida/carcaca_roxo.stl
+python3 montar_bambu_3mf.py
